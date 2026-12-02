@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    namespace 'com.pureflip.siddur'
+    namespace 'com.shomer.siddur'
     compileSdk 34
     buildToolsVersion '34.0.0'
 
     defaultConfig {
-        applicationId 'com.pureflip.siddur'
+        applicationId 'com.shomer.siddur'
         minSdk 21
         targetSdk 30
         versionCode 4

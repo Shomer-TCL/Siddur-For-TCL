@@ -1,10 +1,10 @@
-# PureFlip Siddur
+# Siddur
 
-A siddur for keypad flip phones, made for the TCL Flip 2 running PureFlip. It works fully with the D-pad and does not need a touch screen. Hebrew dates, zmanim, and what is said on each day come from [KosherJava Zmanim](https://github.com/KosherJava/zmanim).
+A siddur for keypad flip phones, built for the Shomer ROM on the TCL Flip 2. It works fully with the D-pad and does not need a touch screen. Hebrew dates, zmanim, and what is said on each day come from [KosherJava Zmanim](https://github.com/KosherJava/zmanim).
 
 There are no ads, and the app does not use the internet. Coarse location is optional, only if you ask the app to snap to the nearest city; zmanim stay offline once a city is chosen.
 
-This is version 0.2.2 (package `com.pureflip.siddur`). It runs on Android 5.0 and up, and it targets Android 11.
+Package name: `com.shomer.siddur` (version 0.2.2). It runs on Android 5.0 and up, and it targets Android 11.
 
 ## Features
 
@@ -63,43 +63,23 @@ You need JDK 17 and the Android SDK, with platform 34 and build-tools 34.0.0.
 
 ```sh
 ./gradlew :app:testReleaseUnitTest   # tests (JUnit and Robolectric)
-./gradlew :app:assembleRelease       # unsigned APK in app/build/outputs/apk/release/
+./gradlew :app:assembleRelease       # unsigned APK: app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
 Sign the APK with your own key: run zipalign, then `apksigner sign`. No keys are kept in this repository.
 
 ## Credits
 
-Texts:
+Based on PureFlip Siddur by Yidtech-101 ([UsherK62/Siddur-For-TCL](https://github.com/UsherK62/Siddur-For-TCL)). See [NOTICE](NOTICE).
 
-- Ashkenaz and Sefard weekday tefillos and Birkas Hamazon: The Metsudah Siddur, 1981 (Avrohom Davis), via [Sefaria](https://www.sefaria.org) (CC BY).
-- Ashkenaz brachos: Daat Siddur Ashkenaz ([daat.ac.il](https://www.daat.ac.il)) (public domain).
-- Sefard brachos: Torat Emet 357 (public domain).
-- Edot HaMizrach: Siddur Edot HaMizrach, Shaliehsaboo Edition (CC0).
-- Tehillim: Tanach with Nikkud ([tanach.us](https://tanach.us)) (public domain).
-- Nusach Ari weekday text: Siddur Chabad, Hebrew Wikisource via Sefaria (CC BY-SA 4.0).
-- Nusach Ari Sefiras HaOmer: Siddur Torah Ohr, Schulzinger Bros. 1940, pages 373–375, transcribed on Hebrew Wikisource (CC BY-SA 4.0). The 1940 scan is public domain in the United States.
-- Sefard Hallel and Sefard Kiddush Levana: Torat Emet 357 (public domain). The rest of Sefard Shacharis and Maariv stays Metsudah.
-- Ashkenaz Hallel: psalms and the closing bracha from The Metsudah Siddur, 1981 (CC BY); the opening bracha from Daat Siddur Ashkenaz (public domain).
-- Edot HaMizrach Hallel and Birkat HaLevana: Shaliehsaboo Edition (CC0).
+The texts, fonts and libraries, with their sources and licenses, are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md); the license texts are in `licenses/`. In short:
 
-Libraries:
-
-- [KosherJava Zmanim](https://github.com/KosherJava/zmanim) 3.0.0 (LGPL 2.1).
-
-Fonts, all under the SIL Open Font License 1.1:
-
-- [Frank Ruhl Libre](https://github.com/fontef/frankruhllibre) (the default tefillah typeface).
-- [David Libre](https://github.com/meirsadan/david-libre), SIL Open Font License 1.1.
-- [Vilna Sofer](https://github.com/soferbooks/sofer-fonts) (Regular and Bold), GNU GPL 2.0 with the font exception.
-- [IBM Plex Sans Hebrew](https://github.com/IBM/plex).
-- [Inter](https://github.com/rsms/inter), included as a subset.
-- [Heebo](https://github.com/OdedEzer/heebo), included as a subset.
+- Texts: The Metsudah Siddur, 1981 (CC BY) and Torat Emet 357 (CC BY-NC as listed on Sefaria), both via [Sefaria](https://www.sefaria.org); Daat Siddur Ashkenaz (public domain); Siddur Edot HaMizrach, Shaliehsaboo Edition (CC0); Siddur Chabad and Siddur Torah Ohr 1940 from Hebrew Wikisource (CC BY-SA 4.0); Tanach with Nikkud from [tanach.us](https://tanach.us) (public domain).
+- Library: [KosherJava Zmanim](https://github.com/KosherJava/zmanim) 3.0.0 (LGPL 2.1).
+- Fonts: Frank Ruhl Libre, David Libre, IBM Plex Sans Hebrew, Inter and Heebo (SIL Open Font License 1.1); Vilna Sofer (GNU GPL 2.0 with the font exception).
 
 ## License
 
-Copyright (C) 2026 Yidtech-101.
+Copyright (C) 2026 Yidtech-101. Modified by Shomer, 2026.
 
-This app's own code is GPL-2.0-only with an exception for Apache-2.0 libraries. The full text and the exception are in `LICENSE`.
-
-The bundled texts, fonts, and libraries keep their own licenses, as listed in `THIRD_PARTY_LICENSES.md` and `licenses/`.
+The app's code is GPL-2.0-only with an exception for Apache-2.0 libraries. The full text and the exception are in [LICENSE](LICENSE). The bundled texts, fonts, and libraries keep their own licenses.

@@ -1,0 +1,35 @@
+Siddur (com.shomer.siddur)
+
+This is a modified version of PureFlip Siddur, Copyright (C) 2026 Yidtech-101
+(GitHub user UsherK62, https://github.com/UsherK62/Siddur-For-TCL), licensed
+under the GNU General Public License version 2 only with an additional
+permission for Apache-2.0 libraries (see LICENSE).
+
+Modified by Shomer in 2026: Java package and application id renamed from
+com.pureflip.siddur to com.shomer.siddur; the license shown for the Torat
+Emet 357 texts corrected to CC BY-NC (the license Sefaria lists for that
+version) in the app's credits, the text index and the documentation; README
+rewritten.
+
+Bundled third-party material (details and full license texts:
+THIRD_PARTY_LICENSES.md and licenses/):
+
+Texts (app/src/main/assets/t/; the source of each file is listed in index.tsv)
+- The Metsudah Siddur, 1981 (Avrohom Davis), via Sefaria - CC BY
+- Torat Emet 357, via Sefaria - CC BY-NC (as listed on Sefaria; this is a
+  non-commercial license)
+- Daat Siddur Ashkenaz (daat.ac.il) - public domain
+- Siddur Edot HaMizrach, Shaliehsaboo Edition, via Sefaria - CC0
+- Siddur Chabad (Hebrew Wikisource, via Sefaria) - CC BY-SA 4.0
+- Siddur Torah Ohr, Schulzinger Bros. 1940, pp. 373-375, transcribed on
+  Hebrew Wikisource - CC BY-SA 4.0
+- Tanach with Nikkud (tanach.us) - public domain
+
+Fonts (app/src/main/assets/fonts/)
+- Frank Ruhl Libre, David Libre, IBM Plex Sans Hebrew, Inter (subset),
+  Heebo (subset) - SIL Open Font License 1.1
+- Vilna Sofer (soferbooks/sofer-fonts) - GNU GPL 2.0 with the font exception
+
+Libraries (Gradle dependencies, compiled into the APK)
+- KosherJava Zmanim 3.0.0 (https://github.com/KosherJava/zmanim) - LGPL 2.1
+- desugar_jdk_libs 2.1.5 (Google) - GPL 2.0 with the Classpath Exception

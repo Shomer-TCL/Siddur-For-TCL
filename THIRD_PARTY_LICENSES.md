@@ -1,6 +1,6 @@
 # Third-party licenses
 
-This project includes or depends on the works below. The app's own code is GPL-2.0-only (GNU General Public License, version 2 only) with an exception for Apache-2.0 libraries; see `LICENSE`.
+This project includes or depends on the works below. The app's own code (from PureFlip Siddur by Yidtech-101, modified by Shomer, see NOTICE) is GPL-2.0-only (GNU General Public License, version 2 only) with an exception for Apache-2.0 libraries; see `LICENSE`.
 
 License compatibility with GPL-2.0-only:
 
@@ -32,17 +32,17 @@ Vilna Sofer Regular and Bold from [soferbooks/sofer-fonts](https://github.com/so
 ## Texts
 
 - Ashkenaz and Sefard weekday tefillos and Birkas Hamazon: The Metsudah Siddur, 1981 (Avrohom Davis), via Sefaria, [CC BY](https://creativecommons.org/licenses/by/3.0/). The text is converted to this app's own format and section layout.
-- Ashkenaz brachos: Daat Siddur Ashkenaz (daat.ac.il), public domain.
-- Sefard brachos: Torat Emet 357, public domain.
+- Ashkenaz brachos (food, after-food, sights, travel): Daat Siddur Ashkenaz (daat.ac.il), public domain. Ashkenaz Netilas Yadayim and Shema al Hamitah are from the Metsudah Siddur (CC BY).
+- Sefard brachos: Torat Emet 357, via Sefaria. Sefaria lists this version (Torat Emet 357) as [CC BY-NC](https://creativecommons.org/licenses/by-nc/3.0/), not public domain (checked Dec 2 2026 on the Sefaria API for Siddur Sefard and Siddur Ashkenaz).
 - Edot HaMizrach: Siddur Edot HaMizrach, Shaliehsaboo Edition, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - Tehillim: Tanach with Nikkud (tanach.us), public domain.
-- Nusach Ari weekday text from Siddur Chabad, Hebrew Wikisource via Sefaria, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Nusach Ari weekday text from Siddur Chabad, Hebrew Wikisource via Sefaria (Sefaria title "Weekday Siddur Chabad", version "Wikisource"), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) as Hebrew Wikisource text (Sefaria itself lists the license of that version as unknown).
 
 
 The About screen in the app lists these credits too.
 
 - Ashkenaz Hallel (Shacharis): Psalms 113–118 and the closing bracha from The Metsudah Siddur, 1981, via Sefaria, [CC BY](https://creativecommons.org/licenses/by/3.0/). The opening bracha is from Daat Siddur Ashkenaz, Public Domain (http://www.daat.ac.il/daat/sidurim/tohen3.htm), because Sefaria's Metsudah node for that bracha is the Daat text.
-- Sefard Hallel (Shacharis): Torat Emet 357, Public Domain. Sefaria's Siddur Sefard, Rosh Chodesh, Hallel has no Metsudah version.
-- Sefard Kiddush Levana (end of Maariv): Torat Emet 357, Public Domain, via Sefaria (`Siddur Sefard, Kiddush Levanah`, https://www.sefaria.org/Siddur_Sefard,_Kiddush_Levanah). The rest of Sefard Maariv stays Metsudah.
+- Sefard Hallel (Shacharis): Torat Emet 357, via Sefaria, CC BY-NC as listed on Sefaria. Sefaria's Siddur Sefard, Rosh Chodesh, Hallel has no Metsudah version.
+- Sefard Kiddush Levana (end of Maariv): Torat Emet 357, CC BY-NC as listed on Sefaria, via Sefaria (`Siddur Sefard, Kiddush Levanah`, https://www.sefaria.org/Siddur_Sefard,_Kiddush_Levanah). The rest of Sefard Maariv stays Metsudah.
 - Nusach Ari Sefiras HaOmer (end of Maariv): Siddur Torah Ohr, Schulzinger Bros. 1940, pages 373-375, transcribed on Hebrew Wikisource, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Landing page: https://he.wikisource.org/wiki/%D7%A2%D7%9E%D7%95%D7%93:Siddur_Torah_Ohr_(Schulzinger_Bros._1940).pdf/373 . The 1940 scan is Public Domain in the United States (published 1931-1963, copyright not renewed; Wikimedia Commons File:Siddur Torah Ohr (Schulzinger Bros. 1940).pdf, Internet Archive Public Domain Mark 1.0). Ari Kiddush Levana and Ari Hallel from this printing were not bundled: Torah Ohr page 187 is empty (185-186 are only a partial Levana), and the Hallel pages (around 247-258) are empty or unfinished.
 - Edot HaMizrach Hallel and Birkat HaLevana: Siddur Edot HaMizrach, Shaliehsaboo Edition, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
