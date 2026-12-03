@@ -50,6 +50,7 @@ final class Str {
         p("l_split", "Split", "שני צדדים");
         p("l_toc", "Table of contents", "תוכן העניינים");
         p("l_list", "List", "שורות");
+        p("t_shomer", "Shomer blue", "שומר כחול");
         p("t_forest", "Green", "ירוק");
         p("t_cream", "Cream", "שמנת");
         p("t_amber", "Black and gold", "שחור וזהב");

@@ -97,7 +97,11 @@ final class Prefs {
     }
 
     String theme() {
-        String saved = str("theme", "forest");
+        if (!this.sp.getBoolean("shomer_modern_applied", false)) {
+            // modern-1: switch every install to the Shomer look once; Settings can change it back.
+            this.sp.edit().putString("theme", "shomer").putBoolean("shomer_modern_applied", true).apply();
+        }
+        String saved = str("theme", "shomer");
         String id = migrateTheme(saved);
         if (!id.equals(saved)) {
             this.sp.edit().putString("theme", id).apply();
@@ -111,7 +115,7 @@ final class Prefs {
      */
     static String migrateTheme(String saved) {
         if (saved == null) {
-            return "forest";
+            return "shomer";
         }
         switch (saved) {
             case "cream_sage":

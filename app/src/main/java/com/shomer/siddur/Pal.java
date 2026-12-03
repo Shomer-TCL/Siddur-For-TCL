@@ -15,7 +15,7 @@ final class Pal {
      * Light: White, Cream, Green, Sky blue, Purple, Peach. Dark: Black, Dark green, Black and gold, Brown.
      */
     static final String[] LIGHT = {"ar_light", "cream", "forest", "sky", "lavender", "peach"};
-    static final String[] DARK = {"ar_dark", "teal", "amber", "coffee"};
+    static final String[] DARK = {"shomer", "ar_dark", "teal", "amber", "coffee"};
 
     final String id;
     final boolean dark;
@@ -98,6 +98,10 @@ final class Pal {
 
     static {
         ALL = new Pal[]{
+        new Pal("shomer", true, 0xFF0B0E13, 0xFF161B22, 0xFFF2F4F7, 0xFF9AA4B2, 0xFF2A313C, 0xFF3D8BFF,
+                0xFF3D8BFF, 0xFFFFFFFF, 0xFF1E2A3C, 0xFF1E2A3C, 0xFF3D8BFF, 0xFF0B0E13, 0xFFF2F4F7,
+                0xFF2A313C, 0xFF0B0E13, 0xFFF2F4F7, 0xFF0B0E13, 0xFF2A313C, 0xFF161B22, 0x99000000, 0x6E000000, 0xFF3D8BFF,
+                new int[]{0xFF0B0E13, 0xFF3D8BFF, 0xFFF2F4F7}),
         new Pal("forest", false, 0xFFF3F7F4, 0xFFFFFFFF, 0xFF0B2216, 0xFF2C4636, 0xFFE3ECE6, 0xFF0A5A35,
                 0xFF1F7A4C, 0xFFFFFFFF, 0xFFE2F2E8, 0xFFEDF6E4, 0xFF0A5A35, 0xFFFFFFFF, 0xFF08502F,
                 0xFFD3E1D7, 0xFF0B2A1B, 0xFFFFFFFF, 0xFF053520, 0xFFB9C9BE, 0xFFFFFFFF, 0x7306150D, 0x100B2216, 0xFF0A5A35,
@@ -139,7 +143,7 @@ final class Pal {
                 0xFFEBD5C4, 0xFF3A2116, 0xFFFFF6EE, 0xFF3A2116, 0xFFE2CDBE, 0xFFFFF9F4, 0x6E2E1A10, 0x103A2116, 0xFFA84A18,
                 new int[]{0xFFFBEFE5, 0xFFD16A2E, 0xFF2E1A10})
         };
-        FOREST = ALL[0];
+        FOREST = ALL[1];
     }
 
     static Pal of(String id) {
@@ -148,7 +152,7 @@ final class Pal {
                 return pal;
             }
         }
-        return FOREST;
+        return ALL[0];
     }
 
     static int rgb(int r, int g, int b) {
