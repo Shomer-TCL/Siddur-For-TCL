@@ -21,6 +21,8 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Locale;
 
+import com.shomer.siddur.dpad.Dpad;
+
 public class HomeActivity extends BaseActivity {
     private String builtLayout;
     private String builtNusach;
@@ -791,12 +793,12 @@ public class HomeActivity extends BaseActivity {
     @Override
     public boolean onKeyDown(int i, KeyEvent keyEvent) {
         if ("carousel".equals(this.builtLayout)) {
-            if (i == 21) {
-                setCarousel(this.carouselIndex + 1, 1);
-                return true;
-            }
-            if (i == 22) {
-                setCarousel(this.carouselIndex - 1, -1);
+            if (i == 21 || i == 22) {
+                // one card per press (Left = next, Right = back); held keys don't spin it
+                int side = Dpad.sideStep(keyEvent);
+                if (side != 0) {
+                    setCarousel(this.carouselIndex - side, -side);
+                }
                 return true;
             }
             if (i == 19 || i == 20) {

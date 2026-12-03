@@ -20,7 +20,10 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-abstract class BaseActivity extends Activity {
+import com.shomer.siddur.dpad.Dpad;
+import com.shomer.siddur.dpad.OkHold;
+
+abstract class BaseActivity extends Activity implements OkHold.Target {
     protected TextView barLeft;
     protected TextView barOk;
     protected TextView barRight;
@@ -36,6 +39,7 @@ abstract class BaseActivity extends Activity {
     protected Prefs prefs;
     protected LinearLayout root;
     protected FrameLayout top;
+    private final OkHold okHold = new OkHold();
 
     static boolean isBack(int i) {
         return i == 2 || i == 132 || i == 4;
@@ -46,14 +50,32 @@ abstract class BaseActivity extends Activity {
     }
 
     static boolean isOk(int i) {
-        return i == 23 || i == 66 || i == 160;
+        return Dpad.isOk(i);
     }
 
     protected void onMenuKey() {
     }
 
+    /** OK released (not after a hold): the screen's own OK action; false = click the focused view. */
     protected boolean onOkKey() {
         return false;
+    }
+
+    /** OK held: the screen's second action for the focused row. False = nothing here (release still clicks). */
+    @Override
+    public boolean onOkHold() {
+        return false;
+    }
+
+    @Override
+    public void onOkClick() {
+        if (onOkKey()) {
+            return;
+        }
+        View f = focused();
+        if (f != null) {
+            f.performClick();
+        }
     }
 
     BaseActivity() {
@@ -215,11 +237,12 @@ abstract class BaseActivity extends Activity {
             }
             return true;
         }
-        if (isOk(keyCode) && keyEvent.getAction() == 0 && keyEvent.getRepeatCount() == 0) {
-            press(this.barOk);
-            if (onOkKey()) {
-                return true;
+        if (isOk(keyCode)) {
+            // OK acts on release; a held OK runs onOkHold() instead (see OkHold).
+            if (keyEvent.getAction() == KeyEvent.ACTION_DOWN && keyEvent.getRepeatCount() == 0) {
+                press(this.barOk);
             }
+            return this.okHold.onKey(keyEvent, this);
         }
         return super.dispatchKeyEvent(keyEvent);
     }
@@ -250,11 +273,7 @@ abstract class BaseActivity extends Activity {
         this.barOk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                View focused;
-                if (BaseActivity.this.onOkKey() || (focused = BaseActivity.this.focused()) == null) {
-                    return;
-                }
-                focused.performClick();
+                BaseActivity.this.onOkClick();
             }
         });
         this.barLeft.setFocusable(false);

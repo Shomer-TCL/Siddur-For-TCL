@@ -239,6 +239,17 @@ public class ListActivity extends BaseActivity {
         go(intent);
     }
 
+    /** Holding OK on a bookmark opens the same delete menu as the menu key. */
+    @Override
+    public boolean onOkHold() {
+        if (!"bookmarks".equals(this.kind) || this.rl == null || !this.rl.rows.contains(focused())) {
+            return false;
+        }
+        press(this.barLeft);
+        onMenuKey();
+        return true;
+    }
+
     @Override
     protected void onMenuKey() {
         if (!"bookmarks".equals(this.kind) || this.rl == null) {

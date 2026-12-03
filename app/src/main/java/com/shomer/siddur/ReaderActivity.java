@@ -30,6 +30,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.shomer.siddur.dpad.Dpad;
+
 public class ReaderActivity extends BaseActivity {
     private Set<String> active;
     private Adapter adapter;
@@ -810,11 +812,14 @@ public class ReaderActivity extends BaseActivity {
                 step(-1);
                 return true;
             case KeyEvent.KEYCODE_DPAD_LEFT: // the text runs right to left, so left is "forward"
-                section(1);
+            case KeyEvent.KEYCODE_DPAD_RIGHT: {
+                // one section per press; a held key does not race through sections
+                int side = Dpad.sideStep(event);
+                if (side != 0) {
+                    section(-side);
+                }
                 return true;
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-                section(-1);
-                return true;
+            }
             case KeyEvent.KEYCODE_8:
                 page(1);
                 return true;
@@ -852,6 +857,17 @@ public class ReaderActivity extends BaseActivity {
             return true;
         }
         page(1);
+        return true;
+    }
+
+    /** Holding OK opens the reader menu (sections, bookmark, text size). */
+    @Override
+    public boolean onOkHold() {
+        if (this.d == null) {
+            return false;
+        }
+        press(this.barLeft);
+        onMenuKey();
         return true;
     }
 
