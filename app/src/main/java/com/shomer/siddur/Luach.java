@@ -83,10 +83,8 @@ final class Luach {
             return before(this.now, sunset) ? 1 : 2;
         }
         int hour = this.now.getHour();
-        if (hour < 4 || hour >= 12) {
-            return hour < 18 ? 1 : 2;
-        }
-        return 0;
+        if (hour < 4 || hour >= 18) return MAARIV;
+        return hour < 12 ? SHACHARIS : MINCHA;
     }
 
     /** True from the later of (tzeis + 30 minutes) and 9:00 PM, until alos. */
@@ -94,7 +92,11 @@ final class Luach {
         java.time.LocalDate day = this.now.toLocalDate();
         Instant nowInst = this.now.toInstant();
         Instant alosToday = zc(day).getAlos72Minutes();
-        if (alosToday != null && nowInst.isBefore(alosToday)) {
+        if (alosToday == null) {
+            int hour = this.now.getHour();
+            return hour >= 21 || hour < 4;
+        }
+        if (nowInst.isBefore(alosToday)) {
             Instant startY = bedtimeStart(day.minusDays(1));
             return startY == null || !nowInst.isBefore(startY);
         }

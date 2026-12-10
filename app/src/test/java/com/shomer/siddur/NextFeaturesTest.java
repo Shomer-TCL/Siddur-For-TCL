@@ -19,6 +19,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.LooperMode;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.shadows.ShadowLooper;
 
 @RunWith(RobolectricTestRunner.class)
@@ -50,6 +51,29 @@ public class NextFeaturesTest {
         HomeActivity h = Robolectric.buildActivity(HomeActivity.class, new Intent(ctx, HomeActivity.class)).setup().get();
         SettingsD1Test.settle();
         return h;
+    }
+
+    @Test
+    public void homeClockRefreshesNowAndKeepsTheSelectedCard() {
+        prefs.layout("list");
+        Luach.clockOverride = ny(2026, 11, 23, 9, 0);
+        ActivityController<HomeActivity> controller = Robolectric.buildActivity(HomeActivity.class, new Intent(ctx, HomeActivity.class)).setup();
+        HomeActivity activity = controller.get();
+        ShadowLooper.idleMainLooper();
+        int row = 2;
+        activity.rowList.focus(row);
+        assertTrue(activity.rowList.rows.get(row).hasFocus());
+        Luach.clockOverride = ny(2026, 11, 23, 14, 0);
+        ctx.sendBroadcast(new Intent(Intent.ACTION_TIME_TICK));
+        ShadowLooper.idleMainLooper();
+        assertEquals(Luach.MINCHA, activity.luach.nowTefillah());
+        assertTrue(activity.rowList.rows.get(row).hasFocus());
+        controller.pause();
+        Luach.clockOverride = ny(2026, 11, 23, 21, 0);
+        ctx.sendBroadcast(new Intent(Intent.ACTION_TIME_TICK));
+        ShadowLooper.idleMainLooper();
+        assertEquals(Luach.MINCHA, activity.luach.nowTefillah());
+        controller.stop().destroy();
     }
 
     @Test

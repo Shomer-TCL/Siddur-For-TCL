@@ -1,7 +1,9 @@
 package com.shomer.siddur;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
@@ -24,6 +26,16 @@ import java.util.Locale;
 import com.shomer.siddur.dpad.Dpad;
 
 public class HomeActivity extends BaseActivity {
+    private boolean homeClockRegistered;
+    private final BroadcastReceiver homeClock = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (isFinishing() || isDestroyed()) return;
+            // Rebuilding behind a modal menu or the exit hint can move keypad focus.
+            if ((popup == null || !popup.isShowing()) && (exitHint == null || !exitHint.armed())) {
+                refreshHome();
+            }
+        }
+    };
     private String builtLayout;
     private String builtNusach;
     private View carCard;
@@ -69,20 +81,39 @@ public class HomeActivity extends BaseActivity {
         if (isFinishing()) {
             return;
         }
+        refreshHome();
+        Ui.preloadSettingsFonts();
+        if (!homeClockRegistered) {
+            IntentFilter clockChanges = new IntentFilter(Intent.ACTION_TIME_TICK);
+            clockChanges.addAction(Intent.ACTION_TIME_CHANGED);
+            clockChanges.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+            registerReceiver(homeClock, clockChanges);
+            homeClockRegistered = true;
+        }
+    }
+
+    private void refreshHome() {
+        Luach previous = this.luach;
         Luach current = Luach.current(this.prefs);
         this.luach = current;
         int nowTefillah = current.nowTefillah();
         if (!this.prefs.layout().equals(this.builtLayout) || !this.prefs.nusach().equals(this.builtNusach) || nowTefillah != this.nowTef || this.builtLayout == null
                 || !this.prefs.homeSignature().equals(this.builtHome)
+                || previous == null || previous.city != current.city || previous.israel != current.israel
+                || !previous.now.toLocalDate().equals(current.now.toLocalDate())
                 || !current.seasonSignature(this.prefs.nusach()).equals(this.builtSeason)) {
-            int currentFocusIndex = this.builtLayout == null ? this.focusIndex : currentFocusIndex();
+            int focusedIndex = this.builtLayout == null ? this.focusIndex : currentFocusIndex();
+            int focusedCard = -1;
+            if (this.prefs.layout().equals(this.builtLayout) && focusedIndex >= 0) {
+                int offset = "list".equals(this.builtLayout) ? 1 : 0;
+                focusedCard = shownAt(focusedIndex - offset);
+            }
             this.nowTef = nowTefillah;
-            build(currentFocusIndex);
+            build(focusedIndex, focusedCard);
+            if (this.nowTef >= 0 && this.nowTef < Names.HOME_DOC.length && Names.HOME_DOC[this.nowTef] != null) {
+                Doc.preload(this, this.prefs.nusach(), Names.HOME_DOC[this.nowTef]);
+            }
         }
-        if (this.nowTef >= 0 && this.nowTef < Names.HOME_DOC.length && Names.HOME_DOC[this.nowTef] != null) {
-            Doc.preload(this, this.prefs.nusach(), Names.HOME_DOC[this.nowTef]);
-        }
-        Ui.preloadSettingsFonts();
     }
 
     private int currentFocusIndex() {
@@ -96,14 +127,24 @@ public class HomeActivity extends BaseActivity {
         return this.rowList.rows.indexOf(focused);
     }
 
-    private void build(int i) {
+    private void build(int i, int focusedCard) {
         this.builtLayout = this.prefs.layout();
         this.builtNusach = this.prefs.nusach();
         this.builtHome = this.prefs.homeSignature();
         this.builtSeason = this.luach.seasonSignature(this.prefs.nusach());
         this.shown = layoutCards();
+        if (focusedCard >= 0) {
+            i = -1;
+            for (int index = 0; index < this.shown.length; index++) {
+                if (this.shown[index] == focusedCard) {
+                    i = index + ("list".equals(this.builtLayout) ? 1 : 0);
+                    break;
+                }
+            }
+        }
         this.body.removeAllViews();
         this.rowList = null;
+        this.shownInfo = -1;
         if (Str.rtl(this.lang)) {
             setHeader(null, "סידור");
         } else {
@@ -878,6 +919,10 @@ public class HomeActivity extends BaseActivity {
 
     @Override
     protected void onPause() {
+        if (homeClockRegistered) {
+            unregisterReceiver(homeClock);
+            homeClockRegistered = false;
+        }
         super.onPause(); // keep this so a later BaseActivity.onPause is not skipped
         if (this.exitHint != null) {
             this.exitHint.hideImmediate();
