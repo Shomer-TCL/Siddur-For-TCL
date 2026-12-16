@@ -37,7 +37,13 @@ final class HomeCardsPopup {
     final List<LinearLayout> rows = new ArrayList<>();
     private final List<Marks.Toggle> toggles = new ArrayList<>();
     private boolean showing;
-    private boolean okDown;
+    private KeyEvent okDown;
+    private View okFocus;
+
+    void clearOkPress() {
+        this.okDown = null;
+        this.okFocus = null;
+    }
     private Listener listener;
     private Runnable onClose;
 
@@ -283,7 +289,7 @@ final class HomeCardsPopup {
             return;
         }
         this.showing = true;
-        this.okDown = false;
+        clearOkPress();
         capScroll();
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         lp.bottomMargin = this.barPx;
@@ -343,10 +349,13 @@ final class HomeCardsPopup {
         }
         if (BaseActivity.isOk(code)) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-                this.okDown = true;
-            } else if (e.getAction() == KeyEvent.ACTION_UP && this.okDown) {
-                this.okDown = false;
+                this.okDown = e;
+                this.okFocus = this.card.findFocus();
+            } else if (e.getAction() == KeyEvent.ACTION_UP) {
                 View f = this.card.findFocus();
+                boolean owns = BaseActivity.ownsKeyRelease(this.okDown, e) && this.okFocus == f;
+                clearOkPress();
+                if (!owns) return true;
                 int i = this.rows.indexOf(f);
                 if (i >= 0) {
                     this.rows.get(i).performClick();

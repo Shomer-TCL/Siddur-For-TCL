@@ -47,7 +47,13 @@ final class ChoicePopup {
     /** Group header shown above row i, or null. */
     final List<TextView> heads = new ArrayList<>();
     private TextView pendingHead;
-    private boolean okDown;
+    private KeyEvent okDown;
+    private View okFocus;
+
+    void clearOkPress() {
+        this.okDown = null;
+        this.okFocus = null;
+    }
     private final int barPx;
     private OnPick onPick;
     private Runnable onClose;
@@ -429,7 +435,7 @@ final class ChoicePopup {
         }
         this.showing = true;
         this.picking = false;
-        this.okDown = false;
+        clearOkPress();
         if (checkedIndex < 0) {
             setChecked(-1);
             checkedIndex = 0;
@@ -516,11 +522,15 @@ final class ChoicePopup {
             // Only a press that started while the picker was open counts, and nothing focused means "close".
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
                 if (e.getRepeatCount() == 0) {
-                    this.okDown = true;
+                    this.okDown = e;
+                    this.okFocus = this.card.findFocus();
                 }
-            } else if (e.getAction() == KeyEvent.ACTION_UP && this.okDown) {
-                this.okDown = false;
-                int i = this.rows.indexOf(this.card.findFocus());
+            } else if (e.getAction() == KeyEvent.ACTION_UP) {
+                View f = this.card.findFocus();
+                boolean owns = BaseActivity.ownsKeyRelease(this.okDown, e) && this.okFocus == f;
+                clearOkPress();
+                if (!owns) return true;
+                int i = this.rows.indexOf(f);
                 pick(i >= 0 ? i : this.checked);
             }
             return true;

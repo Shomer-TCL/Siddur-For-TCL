@@ -782,6 +782,15 @@ public class SettingsActivity extends BaseActivity {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            if (this.cardsPopup != null) this.cardsPopup.clearOkPress();
+            if (this.choice != null) this.choice.clearOkPress();
+        }
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (this.cardsPopup != null && this.cardsPopup.isShowing()) {
             if (isOk(e.getKeyCode()) && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {

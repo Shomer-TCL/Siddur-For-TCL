@@ -46,6 +46,8 @@ public class HomeActivity extends BaseActivity {
     Luach luach;
     private int nowTef;
     private int[] shown;
+    private int[] numberCards;
+    private KeyEvent numberPress;
     private String builtHome;
     private String builtSeason;
     RowList rowList;
@@ -849,18 +851,6 @@ public class HomeActivity extends BaseActivity {
         return super.onKeyDown(i, keyEvent);
     }
 
-    @Override
-    public boolean onKeyUp(int i, KeyEvent keyEvent) {
-        if (i >= 8 && i <= 16) {
-            int d = i - 8;
-            if (d < shownCount()) {
-                open(shownAt(d));
-                return true;
-            }
-        }
-        return super.onKeyUp(i, keyEvent);
-    }
-
     /** Back on home: first press shows "Press again to exit", a second press within 2 s exits. */
     @Override
     public void onBackPressed() {
@@ -914,7 +904,34 @@ public class HomeActivity extends BaseActivity {
                 && e.getAction() == KeyEvent.ACTION_DOWN) {
             this.exitHint.hide();
         }
+        int code = e.getKeyCode();
+        if (code >= 8 && code <= 16) {
+            if (this.popup != null && this.popup.isShowing()) {
+                this.numberPress = null;
+                this.numberCards = null;
+            } else {
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                    this.numberPress = e;
+                    this.numberCards = this.shown;
+                } else if (e.getAction() == KeyEvent.ACTION_UP) {
+                    boolean owns = ownsKeyRelease(this.numberPress, e) && this.numberCards == this.shown;
+                    this.numberPress = null;
+                    this.numberCards = null;
+                    if (owns && code - 8 < shownCount()) open(shownAt(code - 8));
+                }
+                return true;
+            }
+        }
         return super.dispatchKeyEvent(e);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            this.numberPress = null;
+            this.numberCards = null;
+        }
     }
 
     @Override

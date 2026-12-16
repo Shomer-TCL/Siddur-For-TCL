@@ -79,6 +79,11 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
     protected FrameLayout top;
     private final OkHold okHold = new OkHold();
 
+    static boolean ownsKeyRelease(KeyEvent down, KeyEvent up) {
+        return down != null && !up.isCanceled() && down.getKeyCode() == up.getKeyCode()
+                && down.getDeviceId() == up.getDeviceId() && down.getDownTime() == up.getDownTime();
+    }
+
     static boolean isBack(int i) {
         return i == 2 || i == 132 || i == 4;
     }
