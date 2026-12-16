@@ -36,6 +36,40 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
     protected Pal pal;
     private TextView pill;
     protected Popup popup;
+    private RowList shortcutRows;
+    private int shortcutCode;
+    private int shortcutDevice;
+    private long shortcutTime;
+
+    protected boolean captureNumberShortcut(RowList rows, int code, KeyEvent event) {
+        if (rows == null || code < KeyEvent.KEYCODE_1 || code > KeyEvent.KEYCODE_9
+                || (this.popup != null && this.popup.isShowing())) {
+            this.shortcutRows = null;
+            return false;
+        }
+        if (event.getRepeatCount() == 0) {
+            this.shortcutRows = rows;
+            this.shortcutCode = code;
+            this.shortcutDevice = event.getDeviceId();
+            this.shortcutTime = event.getDownTime();
+        }
+        return true;
+    }
+
+    protected boolean consumeNumberShortcut(RowList rows, int code, KeyEvent event) {
+        RowList armed = this.shortcutRows;
+        this.shortcutRows = null;
+        return armed != null && armed == rows && !event.isCanceled()
+                && this.shortcutCode == code && this.shortcutDevice == event.getDeviceId()
+                && this.shortcutTime == event.getDownTime()
+                && (this.popup == null || !this.popup.isShowing());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) this.shortcutRows = null;
+    }
     protected Prefs prefs;
     protected LinearLayout root;
     protected FrameLayout top;

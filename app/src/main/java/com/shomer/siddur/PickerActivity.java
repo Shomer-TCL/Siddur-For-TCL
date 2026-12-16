@@ -299,6 +299,7 @@ public class PickerActivity extends BaseActivity {
                     return;
                 }
                 picked = true;
+                final RowList selectedRows = rl;
                 action.run();
                 if (!picked) {
                     return; // action opened a nested step (theme Light/Dark)
@@ -309,7 +310,8 @@ public class PickerActivity extends BaseActivity {
                         v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90L).withEndAction(new Runnable() {
                             @Override
                             public void run() {
-                                onBackPressed();
+                                if (picked && rl == selectedRows && v.isAttachedToWindow()
+                                        && !isFinishing() && !isDestroyed()) onBackPressed();
                             }
                         }).start();
                     }
@@ -331,8 +333,15 @@ public class PickerActivity extends BaseActivity {
     }
 
     @Override
+    public boolean onKeyDown(int code, KeyEvent event) {
+        return captureNumberShortcut("city".equals(this.kind) ? null : this.rl, code, event)
+                || super.onKeyDown(code, event);
+    }
+
+    @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
         if (keyCode >= KeyEvent.KEYCODE_1 && keyCode <= KeyEvent.KEYCODE_9 && this.rl != null && !"city".equals(this.kind)) {
+            if (!consumeNumberShortcut(this.rl, keyCode, event)) return true;
             int idx = keyCode - KeyEvent.KEYCODE_1;
             if (idx < this.rl.rows.size()) {
                 this.rl.rows.get(idx).performClick();

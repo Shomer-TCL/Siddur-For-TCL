@@ -11,6 +11,7 @@ import java.util.Arrays;
 public class SetupActivity extends BaseActivity {
     private RowList list;
     private int step;
+    private int builtStep;
 
 
     @Override
@@ -28,6 +29,7 @@ public class SetupActivity extends BaseActivity {
     }
 
     private void build() {
+        this.builtStep = this.step;
         this.body.removeAllViews();
         this.lang = this.prefs.lang();
         this.barRight.setText(Str.get(this.lang, "back"));
@@ -122,8 +124,15 @@ public class SetupActivity extends BaseActivity {
     }
 
     @Override
+    public boolean onKeyDown(int code, KeyEvent event) {
+        return captureNumberShortcut(this.builtStep == this.step ? this.list : null, code, event)
+                || super.onKeyDown(code, event);
+    }
+
+    @Override
     public boolean onKeyUp(int i, KeyEvent keyEvent) {
-        if (i >= 8 && i <= 16 && this.list != null) {
+        if (i >= KeyEvent.KEYCODE_1 && i <= KeyEvent.KEYCODE_9 && this.list != null) {
+            if (!consumeNumberShortcut(this.builtStep == this.step ? this.list : null, i, keyEvent)) return true;
             int i2 = i - 8;
             if (i2 >= this.list.rows.size()) {
                 return true;
