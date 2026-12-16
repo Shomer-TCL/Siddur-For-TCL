@@ -19,26 +19,42 @@ public final class OkHold {
 
     private boolean held;    // a hold ran an action: swallow the release
     private boolean holdSeen; // the hold was already offered once for this press
-    private boolean down;     // the press began here (a stray release never clicks)
+    private KeyEvent press;
+    private Object focus;
+
+    public void reset() {
+        press = null;
+        focus = null;
+        held = false;
+        holdSeen = false;
+    }
 
     /** Feed key events here; returns true for OK keys (always consumed). */
     public boolean onKey(KeyEvent event, Target target) {
+        return onKey(event, target, target);
+    }
+
+    public boolean onKey(KeyEvent event, Target target, Object currentFocus) {
         if (!Dpad.isOk(event.getKeyCode())) return false;
+        boolean matches = press != null && focus == currentFocus
+                && press.getKeyCode() == event.getKeyCode()
+                && press.getDeviceId() == event.getDeviceId()
+                && press.getDownTime() == event.getDownTime();
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             if (event.getRepeatCount() == 0) {
                 held = false;
                 holdSeen = false;
-                down = true;
-            } else if (!holdSeen) {
+                press = event;
+                focus = currentFocus;
+            } else if (matches && !holdSeen && !event.isCanceled()) {
                 holdSeen = true;
                 held = target.onOkHold();
             }
             return true;
         }
         if (event.getAction() == KeyEvent.ACTION_UP) {
-            boolean click = down && !held && !event.isCanceled();
-            held = false;
-            down = false;
+            boolean click = matches && !held && !event.isCanceled();
+            reset();
             if (click) target.onOkClick();
         }
         return true;

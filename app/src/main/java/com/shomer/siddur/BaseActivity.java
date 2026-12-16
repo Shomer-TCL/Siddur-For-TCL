@@ -68,7 +68,11 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (!hasFocus) this.shortcutRows = null;
+        if (!hasFocus) {
+            this.shortcutRows = null;
+            this.okHold.reset();
+            if (this.popup != null) this.popup.clearKeyPress();
+        }
     }
     protected Prefs prefs;
     protected LinearLayout root;
@@ -276,7 +280,7 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
             if (keyEvent.getAction() == KeyEvent.ACTION_DOWN && keyEvent.getRepeatCount() == 0) {
                 press(this.barOk);
             }
-            return this.okHold.onKey(keyEvent, this);
+            return this.okHold.onKey(keyEvent, this, focused());
         }
         return super.dispatchKeyEvent(keyEvent);
     }
@@ -336,6 +340,7 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
     }
 
     protected Popup newPopup(String str) {
+        this.okHold.reset();
         Popup popup = this.popup;
         if (popup != null && popup.isShowing()) {
             this.popup.dismiss();
