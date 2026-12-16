@@ -41,6 +41,7 @@ public class SettingsActivity extends BaseActivity {
     private Marks.Toggle hideNotesToggle;
     HomeCardsPopup cardsPopup;
     private LocateCity locate;
+    private Object locateAttempt;
 
     @Override
     protected void onCreate(Bundle bundle) {
@@ -452,6 +453,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private ChoicePopup newChoice(String titleKey) {
+        cancelLocate();
         if (this.choice != null && this.choice.isShowing()) {
             this.choice.dismiss(null);
         }
@@ -464,6 +466,7 @@ public class SettingsActivity extends BaseActivity {
         made.onClose(new Runnable() {
             @Override
             public void run() {
+                if (choice == made) cancelLocate();
                 // A popup closing late (its 120 ms fade) must not undo a newer popup that is already open.
                 if (isFinishing() || (choice != made && choice != null && choice.isShowing())) {
                     return;
@@ -690,14 +693,40 @@ public class SettingsActivity extends BaseActivity {
         }).show(sel);
     }
 
+    @Override
+    protected void onStop() {
+        cancelLocate();
+        super.onStop();
+    }
+
+    private void cancelLocate() {
+        this.locateAttempt = null;
+        LocateCity old = this.locate;
+        this.locate = null;
+        if (old != null) old.cancel();
+    }
+
+    private boolean ownsLocationPopup(ChoicePopup p) {
+        return p != null && this.choice == p && p.isShowing() && !isFinishing() && !isDestroyed();
+    }
+
+    private boolean finishLocate(Object attempt, ChoicePopup p) {
+        if (this.locateAttempt != attempt) return false;
+        this.locateAttempt = null;
+        this.locate = null;
+        return ownsLocationPopup(p);
+    }
+
     private void startLocate(final ChoicePopup p) {
-        if (this.locate != null) {
-            this.locate.cancel();
-        }
+        if (!ownsLocationPopup(p)) return;
+        cancelLocate();
+        final Object attempt = new Object();
+        this.locateAttempt = attempt;
         flash(Str.get(this.lang, "lookingPlace"));
         this.locate = new LocateCity(this, new LocateCity.Callback() {
             @Override
             public void found(Cities.City city) {
+                if (!finishLocate(attempt, p)) return;
                 prefs.city(city.id);
                 prefs.israel(city.israel);
                 if (p != null && p.isShowing()) {
@@ -709,6 +738,7 @@ public class SettingsActivity extends BaseActivity {
 
             @Override
             public void failed(String key) {
+                if (!finishLocate(attempt, p)) return;
                 flash(Str.get(lang, key));
             }
         });
