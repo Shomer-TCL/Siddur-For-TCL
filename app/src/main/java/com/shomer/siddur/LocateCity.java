@@ -16,7 +16,7 @@ import android.os.Looper;
  * The chosen city is stored like any other city pick and is not requested again at launch.
  */
 final class LocateCity {
-    static final int REQ = 71;
+    static final int NO_PERMISSION_REQUEST = -1;
     static final long TIMEOUT_MS = 8000L;
 
     interface Callback {
@@ -26,14 +26,17 @@ final class LocateCity {
 
     private final Activity activity;
     private final Callback callback;
+    private final int permissionRequestCode;
+    private boolean waitingForPermission;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private LocationManager lm;
     private LocationListener listener;
     private boolean finished;
 
-    LocateCity(Activity activity, Callback callback) {
+    LocateCity(Activity activity, int permissionRequestCode, Callback callback) {
         this.activity = activity;
         this.callback = callback;
+        this.permissionRequestCode = permissionRequestCode;
     }
 
     static boolean granted(Activity a) {
@@ -47,16 +50,22 @@ final class LocateCity {
     /** Starts the lookup, or requests the permission first. */
     void start() {
         if (Build.VERSION.SDK_INT >= 23 && !granted(this.activity)) {
-            this.activity.requestPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION}, REQ);
+            if (this.permissionRequestCode == NO_PERMISSION_REQUEST) {
+                doneFail("placeDenied");
+                return;
+            }
+            this.waitingForPermission = true;
+            this.activity.requestPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION}, this.permissionRequestCode);
             return;
         }
         look();
     }
 
     void onPermission(int requestCode, int[] grantResults) {
-        if (requestCode != REQ) {
+        if (this.finished || !this.waitingForPermission || requestCode != this.permissionRequestCode) {
             return;
         }
+        this.waitingForPermission = false;
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             look();
         } else {

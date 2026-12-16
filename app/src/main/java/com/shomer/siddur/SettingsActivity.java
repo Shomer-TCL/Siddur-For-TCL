@@ -42,6 +42,7 @@ public class SettingsActivity extends BaseActivity {
     HomeCardsPopup cardsPopup;
     private LocateCity locate;
     private Object locateAttempt;
+    private int nextLocationPermissionRequest = 71;
 
     @Override
     protected void onCreate(Bundle bundle) {
@@ -49,6 +50,7 @@ public class SettingsActivity extends BaseActivity {
         setMenuVisible(false);
         if (bundle != null) {
             this.keep = bundle.getInt("focus", 0);
+            this.nextLocationPermissionRequest = bundle.getInt("nextLocationPermissionRequest", 71);
         }
     }
 
@@ -57,6 +59,7 @@ public class SettingsActivity extends BaseActivity {
         super.onSaveInstanceState(bundle);
         int at = this.rows.indexOf(focused());
         bundle.putInt("focus", at >= 0 ? at : this.keep);
+        bundle.putInt("nextLocationPermissionRequest", this.nextLocationPermissionRequest);
     }
 
     @Override
@@ -723,7 +726,12 @@ public class SettingsActivity extends BaseActivity {
         final Object attempt = new Object();
         this.locateAttempt = attempt;
         flash(Str.get(this.lang, "lookingPlace"));
-        this.locate = new LocateCity(this, new LocateCity.Callback() {
+        // Never reuse a pending request code, including across Activity recreation.
+        int requestCode = LocateCity.NO_PERMISSION_REQUEST;
+        if (!LocateCity.granted(this) && this.nextLocationPermissionRequest <= 0xffff) {
+            requestCode = this.nextLocationPermissionRequest++;
+        }
+        this.locate = new LocateCity(this, requestCode, new LocateCity.Callback() {
             @Override
             public void found(Cities.City city) {
                 if (!finishLocate(attempt, p)) return;
