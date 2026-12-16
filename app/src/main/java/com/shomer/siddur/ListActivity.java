@@ -14,6 +14,7 @@ import java.util.List;
 public class ListActivity extends BaseActivity {
     private String kind;
     private RowList rl;
+    private List<Prefs.Bookmark> displayedBookmarks;
     private int typed = 0;
     private final Handler h = new Handler(Looper.getMainLooper());
     private int focusKeep = -1;
@@ -172,6 +173,7 @@ public class ListActivity extends BaseActivity {
             case "bookmarks": {
                 setHeader(Str.rtl(this.lang) ? null : "Bookmarks", "סימניות");
                 List<Prefs.Bookmark> list = this.prefs.bookmarks();
+                this.displayedBookmarks = list;
                 setMenuVisible(!list.isEmpty());
                 if (list.isEmpty()) {
                     TextView empty = Ui.text(this, Str.get(this.lang, "noBookmarks"), 14.0f, this.pal.ink2, Ui.plexSemi);
@@ -261,17 +263,21 @@ public class ListActivity extends BaseActivity {
         }
         View focused = focused();
         final int i = focused == null ? -1 : this.rl.rows.indexOf(focused);
-        if (i < 0) {
+        if (i < 0 || this.displayedBookmarks == null || i >= this.displayedBookmarks.size()) {
             return;
         }
+        final Prefs.Bookmark selected = this.displayedBookmarks.get(i);
         Popup newPopup = newPopup(null);
         newPopup.ui(Str.get(this.lang, "deleteBookmark"), new Runnable() {
             @Override
             public void run() {
                 List<Prefs.Bookmark> list = prefs.bookmarks();
-                if (i < list.size()) {
-                    list.remove(i);
-                    prefs.saveBookmarks(list);
+                for (int j = 0; j < list.size(); j++) {
+                    if (selected.samePlace(list.get(j))) {
+                        list.remove(j);
+                        prefs.saveBookmarks(list);
+                        break;
+                    }
                 }
                 build(Math.max(0, i - 1));
             }
