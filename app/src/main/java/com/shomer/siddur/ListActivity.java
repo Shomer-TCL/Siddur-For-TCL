@@ -17,6 +17,10 @@ public class ListActivity extends BaseActivity {
     private int typed = 0;
     private final Handler h = new Handler(Looper.getMainLooper());
     private int focusKeep = -1;
+    private int digitCode;
+    private int digitDevice;
+    private long digitTime;
+    private RowList digitRows;
 
 
 
@@ -277,8 +281,42 @@ public class ListActivity extends BaseActivity {
     }
 
     @Override
+    public boolean onKeyDown(int code, KeyEvent event) {
+        if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9 && this.rl != null
+                && (this.popup == null || !this.popup.isShowing())) {
+            if (event.getRepeatCount() == 0) {
+                this.digitCode = code;
+                this.digitDevice = event.getDeviceId();
+                this.digitTime = event.getDownTime();
+                this.digitRows = this.rl;
+            }
+            return true;
+        }
+        this.digitRows = null;
+        return super.onKeyDown(code, event);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            this.digitRows = null;
+            this.typed = 0;
+            this.h.removeCallbacksAndMessages(null);
+        }
+    }
+
+    @Override
     public boolean onKeyUp(int i, KeyEvent keyEvent) {
-        if (i >= 7 && i <= 16 && this.rl != null) {
+        if (i >= KeyEvent.KEYCODE_0 && i <= KeyEvent.KEYCODE_9 && this.rl != null) {
+            RowList rows = this.digitRows;
+            this.digitRows = null;
+            if (rows == null || rows != this.rl || keyEvent.isCanceled()
+                    || this.digitCode != i || this.digitDevice != keyEvent.getDeviceId()
+                    || this.digitTime != keyEvent.getDownTime()
+                    || (this.popup != null && this.popup.isShowing())) {
+                return true;
+            }
             int i2 = i - 7;
             if ("tehillim_perek".equals(this.kind) || "tehillim_month".equals(this.kind)) {
                 int i3 = (this.typed * 10) + i2;
