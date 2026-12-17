@@ -349,7 +349,7 @@ final class HomeCardsPopup {
         }
         if (BaseActivity.isOk(code)) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-                this.okDown = e;
+                this.okDown = new KeyEvent(e);
                 this.okFocus = this.card.findFocus();
             } else if (e.getAction() == KeyEvent.ACTION_UP) {
                 View f = this.card.findFocus();

@@ -536,7 +536,7 @@ final class ChoicePopup {
             // Only a press that started while the picker was open counts, and nothing focused means "close".
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
                 if (e.getRepeatCount() == 0) {
-                    this.okDown = e;
+                    this.okDown = new KeyEvent(e);
                     this.okFocus = this.card.findFocus();
                 }
             } else if (e.getAction() == KeyEvent.ACTION_UP) {
@@ -578,7 +578,7 @@ final class ChoicePopup {
             }
             int i = code - KeyEvent.KEYCODE_1;
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-                this.okDown = e;
+                this.okDown = new KeyEvent(e);
                 this.okFocus = null;
             } else if (e.getAction() == KeyEvent.ACTION_UP) {
                 boolean owns = BaseActivity.ownsKeyRelease(this.okDown, e);

@@ -211,7 +211,7 @@ final class Popup {
         if (ok || (keyCode >= 8 && keyCode <= 16)) {
             View focus = this.card.findFocus();
             if (keyEvent.getAction() == KeyEvent.ACTION_DOWN && keyEvent.getRepeatCount() == 0) {
-                this.keyPress = keyEvent;
+                this.keyPress = new KeyEvent(keyEvent);
                 this.keyFocus = focus;
             } else if (keyEvent.getAction() == KeyEvent.ACTION_UP) {
                 boolean owns = this.keyPress != null && !keyEvent.isCanceled()

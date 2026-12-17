@@ -44,7 +44,7 @@ public final class OkHold {
             if (event.getRepeatCount() == 0) {
                 held = false;
                 holdSeen = false;
-                press = event;
+                press = new KeyEvent(event);
                 focus = currentFocus;
             } else if (matches && !holdSeen && !event.isCanceled()) {
                 holdSeen = true;

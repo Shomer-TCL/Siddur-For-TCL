@@ -918,7 +918,7 @@ public class HomeActivity extends BaseActivity {
                 this.numberCards = null;
             } else {
                 if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-                    this.numberPress = e;
+                    this.numberPress = new KeyEvent(e);
                     this.numberCards = this.shown;
                 } else if (e.getAction() == KeyEvent.ACTION_UP) {
                     boolean owns = ownsKeyRelease(this.numberPress, e) && this.numberCards == this.shown;
