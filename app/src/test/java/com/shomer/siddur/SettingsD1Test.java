@@ -70,6 +70,21 @@ public class SettingsD1Test {
     }
 
     @Test
+    public void closingThemeGroupCannotReplaceNewerLayoutPicker() {
+        SettingsActivity a = controller().get();
+        a.row("theme").performClick();
+        settle();
+        ChoicePopup groups = a.choice();
+        groups.pick(0); // begins the old popup's fade before opening its next screen
+        a.row("layout").performClick();
+        ChoicePopup layout = a.choice();
+        assertFalse(groups == layout);
+        settle();
+        assertEquals(layout, a.choice());
+        assertTrue(layout.isShowing());
+    }
+
+    @Test
     public void structureIsThreeCardsWithBilingualHeaders() {
         SettingsActivity a = controller().get();
         String[] keys = new String[a.rows.size()];

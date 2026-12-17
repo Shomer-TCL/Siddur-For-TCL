@@ -24,6 +24,10 @@ final class ChoicePopup {
         void pick(int index);
     }
 
+    interface Owner {
+        boolean isCurrent();
+    }
+
     interface CityMatch {
         boolean matches(int dataIndex, String query);
     }
@@ -56,6 +60,7 @@ final class ChoicePopup {
     }
     private final int barPx;
     private OnPick onPick;
+    private Owner owner;
     private Runnable onClose;
     private Runnable onBack;
     private boolean pickChecked;
@@ -134,6 +139,15 @@ final class ChoicePopup {
 
     int checked() {
         return this.checked;
+    }
+
+    ChoicePopup ownedBy(Owner owner) {
+        this.owner = owner;
+        return this;
+    }
+
+    private boolean isCurrent() {
+        return this.owner == null || this.owner.isCurrent();
     }
 
     ChoicePopup onPick(OnPick r) {
@@ -241,7 +255,7 @@ final class ChoicePopup {
     }
 
     void pick(final int index) {
-        if (this.picking || !this.showing || index < 0 || index >= this.rows.size()) {
+        if (this.picking || !this.showing || !isCurrent() || index < 0 || index >= this.rows.size()) {
             return;
         }
         if (this.rowAction.get(index) != null) {
@@ -467,7 +481,7 @@ final class ChoicePopup {
         this.scrim.post(new Runnable() {
             @Override
             public void run() {
-                if (fi < rows.size()) {
+                if (showing && isCurrent() && fi < rows.size()) {
                     OptionRow r = rows.get(fi);
                     reveal(r, false);
                     r.requestFocus();
@@ -486,13 +500,13 @@ final class ChoicePopup {
             @Override
             public void run() {
                 host.removeView(scrim);
-                if (c instanceof android.app.Activity && ((android.app.Activity) c).isDestroyed()) {
-                    return; // screen went away during the fade (recreate / rotation)
+                if (!isCurrent()) {
+                    return; // Replaced popup or closing Settings: remove only its own scrim.
                 }
                 if (onClose != null) {
                     onClose.run();
                 }
-                if (then != null) {
+                if (then != null && isCurrent()) {
                     then.run();
                 }
             }

@@ -467,16 +467,20 @@ public class SettingsActivity extends BaseActivity {
         int barPx = bar.getHeight() > 0 ? bar.getHeight() : Ui.dp(this, 21.0f);
         final ChoicePopup made = new ChoicePopup(this, this.top, this.pal, this.lang, Str.get(this.lang, titleKey), barPx);
         this.choice = made;
+        if (this.cardsPopup != null && this.cardsPopup.isShowing()) this.cardsPopup.dismiss();
+        this.cardsPopup = null;
+        made.ownedBy(new ChoicePopup.Owner() {
+            @Override
+            public boolean isCurrent() {
+                return choice == made && !isFinishing() && !isDestroyed();
+            }
+        });
         this.barRight.setText(Str.get(this.lang, "cancel"));
         final int back = this.keep;
         made.onClose(new Runnable() {
             @Override
             public void run() {
-                if (choice == made) cancelLocate();
-                // A popup closing late (its 120 ms fade) must not undo a newer popup that is already open.
-                if (isFinishing() || (choice != made && choice != null && choice.isShowing())) {
-                    return;
-                }
+                cancelLocate();
                 barRight.setText(Str.get(lang, "back"));
                 focusRow(back);
             }
@@ -622,6 +626,8 @@ public class SettingsActivity extends BaseActivity {
         int barPx = bar.getHeight() > 0 ? bar.getHeight() : Ui.dp(this, 21.0f);
         final HomeCardsPopup made = new HomeCardsPopup(this, this.top, this.pal, this.lang, this.prefs, barPx);
         this.cardsPopup = made;
+        this.choice = null;
+        cancelLocate();
         this.barRight.setText(Str.get(this.lang, "cancel"));
         final int back = this.keep;
         made.onChange(new HomeCardsPopup.Listener() {
@@ -636,7 +642,7 @@ public class SettingsActivity extends BaseActivity {
         made.onClose(new Runnable() {
             @Override
             public void run() {
-                if (isFinishing() || (cardsPopup != made && cardsPopup != null && cardsPopup.isShowing())) {
+                if (isFinishing() || isDestroyed() || cardsPopup != made) {
                     return;
                 }
                 barRight.setText(Str.get(lang, "back"));
