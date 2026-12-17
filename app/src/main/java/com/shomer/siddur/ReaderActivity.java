@@ -757,6 +757,11 @@ public class ReaderActivity extends BaseActivity {
             this.list.animate().alpha(0.0f).setDuration(90L).withEndAction(new Runnable() {
                 @Override
                 public void run() {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (generation != pageSelectionGeneration || cur != target) {
+                        ReaderActivity.this.list.animate().alpha(1.0f).setDuration(160L).start();
+                        return;
+                    }
                     ReaderActivity.this.list.setSelectionFromTop(target, ReaderActivity.this.margin());
                     ReaderActivity.this.adapter.notifyDataSetChanged();
                     ReaderActivity.this.list.animate().alpha(1.0f).setDuration(160L).start();
