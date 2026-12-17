@@ -726,7 +726,7 @@ public class ReaderActivity extends BaseActivity {
         if (target < 0 || target >= this.vis.size()) {
             return;
         }
-        ++this.pageSelectionGeneration;
+        final long generation = ++this.pageSelectionGeneration;
         ParaView viewAt = viewAt(this.cur);
         if (viewAt != null) {
             viewAt.setMark(false, false);
@@ -742,7 +742,11 @@ public class ReaderActivity extends BaseActivity {
                 @Override
                 public void run() {
                     ReaderActivity readerActivity = ReaderActivity.this;
-                    ParaView viewAt3 = readerActivity.viewAt(readerActivity.cur);
+                    if (generation != pageSelectionGeneration || readerActivity.cur != target
+                            || isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    ParaView viewAt3 = readerActivity.viewAt(target);
                     if (viewAt3 != null) {
                         viewAt3.setMark(true, true);
                     }
