@@ -180,12 +180,15 @@ public class SettingsActivity extends BaseActivity {
         this.rows.get(f).setOpen(true, false);
         this.lastOpen = this.rows.get(f);
         updateDividers(false);
+        final SetRow builtRow = this.rows.get(f);
         this.scroll.post(new Runnable() {
             @Override
             public void run() {
-                SetRow r = rows.get(f);
-                r.requestFocus();
-                reveal(r, false);
+                if (!isFinishing() && !isDestroyed() && builtRow.isAttachedToWindow()
+                        && f < rows.size() && rows.get(f) == builtRow) {
+                    builtRow.requestFocus();
+                    reveal(builtRow, false);
+                }
             }
         });
     }

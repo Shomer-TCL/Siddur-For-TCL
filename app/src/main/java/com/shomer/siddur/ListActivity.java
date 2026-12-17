@@ -204,10 +204,14 @@ public class ListActivity extends BaseActivity {
         }
         this.body.addView(this.rl.view(), fill());
         final int f = keep >= 0 ? keep : focus;
-        this.rl.scroll.post(new Runnable() {
+        final RowList builtRows = this.rl;
+        builtRows.scroll.post(new Runnable() {
             @Override
             public void run() {
-                rl.focus(Math.max(0, Math.min(f, rl.rows.size() - 1)));
+                if (builtRows == rl && builtRows.scroll.isAttachedToWindow()
+                        && !isFinishing() && !isDestroyed()) {
+                    builtRows.focus(Math.max(0, Math.min(f, builtRows.rows.size() - 1)));
+                }
             }
         });
     }

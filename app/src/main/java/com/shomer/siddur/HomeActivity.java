@@ -471,7 +471,10 @@ public class HomeActivity extends BaseActivity {
         rowList.scroll.post(new Runnable() {
             @Override
             public void run() {
-                HomeActivity.this.rowList.focus(i);
+                if (rowList == HomeActivity.this.rowList && rowList.scroll.isAttachedToWindow()
+                        && !isFinishing() && !isDestroyed()) {
+                    rowList.focus(i);
+                }
             }
         });
     }
@@ -789,10 +792,14 @@ public class HomeActivity extends BaseActivity {
         }
         this.carouselIndex = i;
         setCarousel(i, 0);
+        final View builtCard = this.carCard;
         frameLayout.post(new Runnable() {
             @Override
             public void run() {
-                HomeActivity.this.carCard.requestFocus();
+                if (builtCard == HomeActivity.this.carCard && builtCard.isAttachedToWindow()
+                        && !isFinishing() && !isDestroyed()) {
+                    builtCard.requestFocus();
+                }
             }
         });
     }

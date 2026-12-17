@@ -87,10 +87,14 @@ public class SetupActivity extends BaseActivity {
         final int ff = this.step == 0
                 ? Math.max(0, Arrays.asList(Prefs.LANGS).indexOf(this.prefs.lang()))
                 : Names.nusachIndex(this.prefs.nusach());
-        this.list.scroll.post(new Runnable() {
+        final RowList builtRows = this.list;
+        builtRows.scroll.post(new Runnable() {
             @Override
             public void run() {
-                list.focus(ff);
+                if (builtRows == list && builtStep == step && builtRows.scroll.isAttachedToWindow()
+                        && !isFinishing() && !isDestroyed()) {
+                    builtRows.focus(ff);
+                }
             }
         });
     }
