@@ -96,7 +96,7 @@ final class LocateCity {
             this.listener = new LocationListener() {
                 @Override
                 public void onLocationChanged(Location location) {
-                    if (location != null) {
+                    if (hasUsableCoordinates(location)) {
                         doneFound(location);
                     }
                 }
@@ -148,13 +148,19 @@ final class LocateCity {
         for (String p : new String[] {LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER}) {
             try {
                 Location loc = this.lm.getLastKnownLocation(p);
-                if (loc != null && (best == null || loc.getTime() > best.getTime())) {
+                if (hasUsableCoordinates(loc) && (best == null || loc.getTime() > best.getTime())) {
                     best = loc;
                 }
             } catch (SecurityException | IllegalArgumentException ignored) {
                 }
         }
         return best;
+    }
+
+    // Bounds reject NaN and infinities too, while allowing real zero coordinates.
+    private static boolean hasUsableCoordinates(Location loc) {
+        return loc != null && loc.getLatitude() >= -90 && loc.getLatitude() <= 90
+                && loc.getLongitude() >= -180 && loc.getLongitude() <= 180;
     }
 
     private void doneFound(Location loc) {
