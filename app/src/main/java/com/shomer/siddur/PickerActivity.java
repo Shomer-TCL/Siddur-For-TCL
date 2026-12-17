@@ -212,10 +212,14 @@ public class PickerActivity extends BaseActivity {
         final int f = sel;
         linearLayout.addView(this.rl.view(), new LinearLayout.LayoutParams(-1, 0, 1.0f));
         this.body.addView(linearLayout, fill());
-        this.rl.scroll.post(new Runnable() {
+        final RowList builtRows = this.rl;
+        builtRows.scroll.post(new Runnable() {
             @Override
             public void run() {
-                rl.focus(f);
+                if (builtRows == rl && builtRows.scroll.isAttachedToWindow()
+                        && !isFinishing() && !isDestroyed()) {
+                    builtRows.focus(f);
+                }
             }
         });
     }
@@ -295,11 +299,12 @@ public class PickerActivity extends BaseActivity {
         return new View.OnClickListener() {
             @Override
             public void onClick(final View v) {
-                if (picked) {
+                final RowList selectedRows = rl;
+                if (picked || selectedRows == null || !selectedRows.rows.contains(v)
+                        || !v.isAttachedToWindow() || isFinishing() || isDestroyed()) {
                     return;
                 }
                 picked = true;
-                final RowList selectedRows = rl;
                 action.run();
                 if (!picked) {
                     return; // action opened a nested step (theme Light/Dark)
