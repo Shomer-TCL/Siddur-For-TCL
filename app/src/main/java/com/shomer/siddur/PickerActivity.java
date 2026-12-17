@@ -8,6 +8,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class PickerActivity extends BaseActivity {
+    private static final String STATE_THEME_STEP = "picker_theme_step";
+
     private String kind;
     private boolean picked;
     private RowList rl;
@@ -25,7 +27,17 @@ public class PickerActivity extends BaseActivity {
         if (stringExtra == null) {
             this.kind = "layout";
         }
+        if (bundle != null && "theme".equals(this.kind)) {
+            int restoredStep = bundle.getInt(STATE_THEME_STEP, 0);
+            if (restoredStep == 1 || restoredStep == 2) this.themeStep = restoredStep;
+        }
         build();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_THEME_STEP, this.themeStep);
     }
 
     private void build() {
