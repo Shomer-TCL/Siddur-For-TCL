@@ -267,7 +267,7 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
             return super.dispatchKeyEvent(keyEvent);
         }
         if (isMenu(keyCode)) {
-            if (keyEvent.getAction() == 1) {
+            if (keyEvent.getAction() == KeyEvent.ACTION_UP && !keyEvent.isCanceled()) {
                 press(this.barLeft);
                 onMenuKey();
             }

@@ -199,7 +199,7 @@ final class Popup {
     boolean dispatch(KeyEvent keyEvent) {
         int keyCode = keyEvent.getKeyCode();
         if (BaseActivity.isBack(keyCode) || BaseActivity.isMenu(keyCode)) {
-            if (keyEvent.getAction() == 1) {
+            if (keyEvent.getAction() == KeyEvent.ACTION_UP && !keyEvent.isCanceled()) {
                 dismiss();
             }
             return true;

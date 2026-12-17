@@ -517,7 +517,7 @@ final class ChoicePopup {
     boolean dispatch(KeyEvent e) {
         int code = e.getKeyCode();
         if (BaseActivity.isBack(code) || BaseActivity.isMenu(code)) {
-            if (e.getAction() == KeyEvent.ACTION_UP) {
+            if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) {
                 if (this.searchable && BaseActivity.isBack(code) && !this.query.isEmpty()) {
                     deleteFilter();
                 } else if (this.onBack != null) {
@@ -577,8 +577,13 @@ final class ChoicePopup {
                 return true;
             }
             int i = code - KeyEvent.KEYCODE_1;
-            if (e.getAction() == KeyEvent.ACTION_UP && i < this.rows.size()) {
-                pick(i);
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                this.okDown = e;
+                this.okFocus = null;
+            } else if (e.getAction() == KeyEvent.ACTION_UP) {
+                boolean owns = BaseActivity.ownsKeyRelease(this.okDown, e);
+                clearOkPress();
+                if (owns && i < this.rows.size()) pick(i);
             }
             return true;
         }
