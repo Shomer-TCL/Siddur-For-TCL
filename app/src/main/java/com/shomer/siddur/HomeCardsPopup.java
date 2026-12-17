@@ -342,7 +342,7 @@ final class HomeCardsPopup {
     boolean dispatch(KeyEvent e) {
         int code = e.getKeyCode();
         if (BaseActivity.isBack(code) || BaseActivity.isMenu(code)) {
-            if (e.getAction() == KeyEvent.ACTION_UP) {
+            if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) {
                 dismiss();
             }
             return true;
