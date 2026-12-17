@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 /**
  * One-shot coarse location: snap to the nearest city in {@link Cities#ALL}.
@@ -18,6 +19,7 @@ import android.os.Looper;
 final class LocateCity {
     static final int NO_PERMISSION_REQUEST = -1;
     static final long TIMEOUT_MS = 8000L;
+    private static final long MAX_CACHED_AGE_NS = 5L * 60L * 1000000000L;
 
     interface Callback {
         void found(Cities.City city);
@@ -145,10 +147,16 @@ final class LocateCity {
             return null;
         }
         Location best = null;
+        long now = SystemClock.elapsedRealtimeNanos();
         for (String p : new String[] {LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER}) {
             try {
                 Location loc = this.lm.getLastKnownLocation(p);
-                if (hasUsableCoordinates(loc) && (best == null || loc.getTime() > best.getTime())) {
+                if (!hasUsableCoordinates(loc)) {
+                    continue;
+                }
+                long fixTime = loc.getElapsedRealtimeNanos();
+                if (fixTime > 0 && fixTime <= now && now - fixTime <= MAX_CACHED_AGE_NS
+                        && (best == null || fixTime > best.getElapsedRealtimeNanos())) {
                     best = loc;
                 }
             } catch (SecurityException | IllegalArgumentException ignored) {
