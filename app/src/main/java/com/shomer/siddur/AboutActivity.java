@@ -32,13 +32,20 @@ public class AboutActivity extends BaseActivity {
             Ui.latin(text);
         }
         linearLayout.addView(text);
-        TextView text2 = Ui.text(this, Str.get(this.lang, "version") + " " + BuildConfigVersion.NAME, 12.5f, this.pal.ink2, Ui.plex);
-        if (rtl) {
-            Ui.hebrew(text2);
-        } else {
-            Ui.latin(text2);
+        try {
+            String version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            if (version != null && !version.isEmpty()) {
+                TextView text2 = Ui.text(this, Str.get(this.lang, "version") + " " + version, 12.5f, this.pal.ink2, Ui.plex);
+                if (rtl) {
+                    Ui.hebrew(text2);
+                } else {
+                    Ui.latin(text2);
+                }
+                linearLayout.addView(text2);
+            }
+        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+            // Omit the row rather than show a stale fallback version.
         }
-        linearLayout.addView(text2);
         TextView text3 = Ui.text(this, Str.aboutBody(this.lang), 13.0f, this.pal.ink, Ui.plex);
         text3.setLineSpacing(0.0f, 1.1f);
         if (rtl) {
