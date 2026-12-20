@@ -4,7 +4,7 @@ A siddur for keypad flip phones, built for the Shomer ROM on the TCL Flip 2. It 
 
 There are no ads, and the app does not use the internet. Coarse location is optional, only if you ask the app to snap to the nearest city; zmanim stay offline once a city is chosen.
 
-Package name: `com.shomer.siddur` (version 0.2.2). It runs on Android 5.0 and up, and it targets Android 11.
+Package name: `com.shomer.siddur`. It runs on Android 5.0 and up, and it targets Android 11.
 
 ## Features
 
@@ -57,6 +57,13 @@ In every list and pop-up, **Up** and **Down** move, **OK** picks, and **1** to *
 
 See `screens/`.
 
+## ROM requirements
+
+- Install the ordinary `com.shomer.siddur` APK. It does not need a platform key, `priv-app` installation, a privileged-permissions XML, a default app role, or Google Play Services. Keep the same release signer for in-place updates.
+- Manual city selection and offline time calculations do not need Android location permission. **Use my location** requests coarse location and uses the ROM's network or passive location provider when available. On a ROM without one, choose a bundled city manually.
+- Preserve D-pad/OK and the ROM's real soft-key dispatch; the app also recognizes alternate keys on some builds. Check the app's bottom bar on the actual Flip 2, including opening/closing menus and the flip. Emulator key events do not validate the TCL firmware's keymap or MenuBar.
+- The device clock should be accurate for the selected city's offline times. No live location is required or requested by the test workflow.
+
 ## Building
 
 You need JDK 17 and the Android SDK, with platform 34 and build-tools 34.0.0.
@@ -66,7 +73,9 @@ You need JDK 17 and the Android SDK, with platform 34 and build-tools 34.0.0.
 ./gradlew :app:assembleRelease       # unsigned APK: app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
-Sign the APK with your own key: run zipalign, then `apksigner sign`. No keys are kept in this repository.
+Sign the APK with your own key: run zipalign, then `apksigner sign`. No keys are kept in this repository. Releases are manual.
+
+The **Siddur tests** workflow runs unit tests, installs a disposable debug APK on the Android 11 emulator, and exercises first-run setup, the reader, keypad navigation and the offline time display. It does not sign or upload a release.
 
 ## Credits
 
