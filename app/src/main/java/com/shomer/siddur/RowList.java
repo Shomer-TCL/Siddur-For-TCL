@@ -182,6 +182,7 @@ final class RowList {
             // list's bottom (and paint a sliced card on or over the bar).
             int listBottom = getHeight();
             int bottom = listBottom;
+            int scrollY = getScrollY();
             View child = getChildAt(0);
             if (child instanceof ViewGroup) {
                 ViewGroup frame = (ViewGroup) child;
@@ -194,7 +195,7 @@ final class RowList {
                     }
                 }
                 if (column != null) {
-                    int origin = frame.getTop() + column.getTop() - getScrollY();
+                    int origin = frame.getTop() + column.getTop() - scrollY;
                     int lastFull = top;
                     int slop = 2;
                     for (int i = 0; i < column.getChildCount(); i++) {
@@ -213,7 +214,9 @@ final class RowList {
                     }
                 }
             }
-            canvas.clipRect(left, top, right, bottom);
+            // Row visibility is calculated in the viewport above; dispatchDraw's canvas
+            // is scrolled. Keep the clip fixed on screen rather than scrolling it with the rows.
+            canvas.clipRect(left, top + scrollY, right, bottom + scrollY);
             super.dispatchDraw(canvas);
             canvas.restore();
         }
