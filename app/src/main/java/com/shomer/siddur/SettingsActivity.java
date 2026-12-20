@@ -41,6 +41,8 @@ public class SettingsActivity extends BaseActivity {
     private Marks.Toggle hideNotesToggle;
     HomeCardsPopup cardsPopup;
     private LocateCity locate;
+    private Object locateAttempt;
+    private int nextLocationPermissionRequest = 71;
 
     @Override
     protected void onCreate(Bundle bundle) {
@@ -48,6 +50,7 @@ public class SettingsActivity extends BaseActivity {
         setMenuVisible(false);
         if (bundle != null) {
             this.keep = bundle.getInt("focus", 0);
+            this.nextLocationPermissionRequest = bundle.getInt("nextLocationPermissionRequest", 71);
         }
     }
 
@@ -56,6 +59,7 @@ public class SettingsActivity extends BaseActivity {
         super.onSaveInstanceState(bundle);
         int at = this.rows.indexOf(focused());
         bundle.putInt("focus", at >= 0 ? at : this.keep);
+        bundle.putInt("nextLocationPermissionRequest", this.nextLocationPermissionRequest);
     }
 
     @Override
@@ -176,12 +180,15 @@ public class SettingsActivity extends BaseActivity {
         this.rows.get(f).setOpen(true, false);
         this.lastOpen = this.rows.get(f);
         updateDividers(false);
+        final SetRow builtRow = this.rows.get(f);
         this.scroll.post(new Runnable() {
             @Override
             public void run() {
-                SetRow r = rows.get(f);
-                r.requestFocus();
-                reveal(r, false);
+                if (!isFinishing() && !isDestroyed() && builtRow.isAttachedToWindow()
+                        && f < rows.size() && rows.get(f) == builtRow) {
+                    builtRow.requestFocus();
+                    reveal(builtRow, false);
+                }
             }
         });
     }
@@ -452,6 +459,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private ChoicePopup newChoice(String titleKey) {
+        cancelLocate();
         if (this.choice != null && this.choice.isShowing()) {
             this.choice.dismiss(null);
         }
@@ -459,15 +467,20 @@ public class SettingsActivity extends BaseActivity {
         int barPx = bar.getHeight() > 0 ? bar.getHeight() : Ui.dp(this, 21.0f);
         final ChoicePopup made = new ChoicePopup(this, this.top, this.pal, this.lang, Str.get(this.lang, titleKey), barPx);
         this.choice = made;
+        if (this.cardsPopup != null && this.cardsPopup.isShowing()) this.cardsPopup.dismiss();
+        this.cardsPopup = null;
+        made.ownedBy(new ChoicePopup.Owner() {
+            @Override
+            public boolean isCurrent() {
+                return choice == made && !isFinishing() && !isDestroyed();
+            }
+        });
         this.barRight.setText(Str.get(this.lang, "cancel"));
         final int back = this.keep;
         made.onClose(new Runnable() {
             @Override
             public void run() {
-                // A popup closing late (its 120 ms fade) must not undo a newer popup that is already open.
-                if (isFinishing() || (choice != made && choice != null && choice.isShowing())) {
-                    return;
-                }
+                cancelLocate();
                 barRight.setText(Str.get(lang, "back"));
                 focusRow(back);
             }
@@ -613,6 +626,8 @@ public class SettingsActivity extends BaseActivity {
         int barPx = bar.getHeight() > 0 ? bar.getHeight() : Ui.dp(this, 21.0f);
         final HomeCardsPopup made = new HomeCardsPopup(this, this.top, this.pal, this.lang, this.prefs, barPx);
         this.cardsPopup = made;
+        this.choice = null;
+        cancelLocate();
         this.barRight.setText(Str.get(this.lang, "cancel"));
         final int back = this.keep;
         made.onChange(new HomeCardsPopup.Listener() {
@@ -627,7 +642,7 @@ public class SettingsActivity extends BaseActivity {
         made.onClose(new Runnable() {
             @Override
             public void run() {
-                if (isFinishing() || (cardsPopup != made && cardsPopup != null && cardsPopup.isShowing())) {
+                if (isFinishing() || isDestroyed() || cardsPopup != made) {
                     return;
                 }
                 barRight.setText(Str.get(lang, "back"));
@@ -690,14 +705,45 @@ public class SettingsActivity extends BaseActivity {
         }).show(sel);
     }
 
+    @Override
+    protected void onStop() {
+        cancelLocate();
+        super.onStop();
+    }
+
+    private void cancelLocate() {
+        this.locateAttempt = null;
+        LocateCity old = this.locate;
+        this.locate = null;
+        if (old != null) old.cancel();
+    }
+
+    private boolean ownsLocationPopup(ChoicePopup p) {
+        return p != null && this.choice == p && p.isShowing() && !isFinishing() && !isDestroyed();
+    }
+
+    private boolean finishLocate(Object attempt, ChoicePopup p) {
+        if (this.locateAttempt != attempt) return false;
+        this.locateAttempt = null;
+        this.locate = null;
+        return ownsLocationPopup(p);
+    }
+
     private void startLocate(final ChoicePopup p) {
-        if (this.locate != null) {
-            this.locate.cancel();
-        }
+        if (!ownsLocationPopup(p)) return;
+        cancelLocate();
+        final Object attempt = new Object();
+        this.locateAttempt = attempt;
         flash(Str.get(this.lang, "lookingPlace"));
-        this.locate = new LocateCity(this, new LocateCity.Callback() {
+        // Never reuse a pending request code, including across Activity recreation.
+        int requestCode = LocateCity.NO_PERMISSION_REQUEST;
+        if (!LocateCity.granted(this) && this.nextLocationPermissionRequest <= 0xffff) {
+            requestCode = this.nextLocationPermissionRequest++;
+        }
+        this.locate = new LocateCity(this, requestCode, new LocateCity.Callback() {
             @Override
             public void found(Cities.City city) {
+                if (!finishLocate(attempt, p)) return;
                 prefs.city(city.id);
                 prefs.israel(city.israel);
                 if (p != null && p.isShowing()) {
@@ -709,6 +755,7 @@ public class SettingsActivity extends BaseActivity {
 
             @Override
             public void failed(String key) {
+                if (!finishLocate(attempt, p)) return;
                 flash(Str.get(lang, key));
             }
         });
@@ -741,6 +788,15 @@ public class SettingsActivity extends BaseActivity {
                 }
             }
         }).show(sel);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            if (this.cardsPopup != null) this.cardsPopup.clearOkPress();
+            if (this.choice != null) this.choice.clearOkPress();
+        }
     }
 
     @Override

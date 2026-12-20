@@ -10,7 +10,7 @@ Package name: `com.shomer.siddur` (version 0.2.2). It runs on Android 5.0 and up
 
 - **Tefillos:** Shacharis, Mincha, Maariv, Birkas Hamazon, brachos, Tehillim, and Shema al Hamitah.
 - **Nusachos:** Ashkenaz, Sefard, Edot HaMizrach, and Nusach Ari.
-- **Opens on the right tefillah:** the home screen shows the tefillah for the current time. At night, Now becomes Shema al Hamitah when it is time.
+- **Opens on the right tefillah:** the home screen updates while it is visible and keeps the selected card if it is still available. At night, Now becomes Shema al Hamitah when it is time.
 - **Home cards:** you can choose which cards to show and the order they appear. Seasonal cards for Sefiras HaOmer and Kiddush Levana appear when they are due.
 - **Hallel** is included in Shacharis for Ashkenaz, Sefard, and Edot HaMizrach, with whole and half as each siddur has it.
 - **Only what is said today:** inside a tefillah, parts that are not said today (for Rosh Chodesh, fast days, Chanukah, and so on) are folded up. Press OK to open them.

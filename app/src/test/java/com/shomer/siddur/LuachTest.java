@@ -42,6 +42,19 @@ public class LuachTest {
     }
 
     @Test
+    public void polarSummerUsesTheDocumentedMidnightFallback() {
+        ZoneId oslo = ZoneId.of("Europe/Oslo");
+        Cities.City tromso = new Cities.City("tromso", "Tromsø", "", 69.6492, 18.9553, 0, oslo.getId(), false);
+        ZonedDateTime midnight = ZonedDateTime.of(2026, 6, 21, 0, 0, 0, 0, oslo);
+        assertEquals(Names.SHEMA, new Luach(tromso, false, midnight).nowTefillah());
+        assertEquals(Names.SHEMA, new Luach(tromso, false, midnight.plusHours(4).minusMinutes(1)).nowTefillah());
+        assertEquals(Luach.SHACHARIS, new Luach(tromso, false, midnight.plusHours(4)).nowTefillah());
+        assertEquals(Luach.MINCHA, new Luach(tromso, false, midnight.plusHours(12)).nowTefillah());
+        assertEquals(Luach.MAARIV, new Luach(tromso, false, midnight.plusHours(18)).nowTefillah());
+        assertEquals(Names.SHEMA, new Luach(tromso, false, midnight.plusHours(21)).nowTefillah());
+    }
+
+    @Test
     public void hebrewDateRollsOverAfterTzais() {
         Luach morning = brooklyn(9, 0, false);
         Luach night = brooklyn(21, 0, false);

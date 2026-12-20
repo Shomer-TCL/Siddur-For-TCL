@@ -24,6 +24,10 @@ final class ChoicePopup {
         void pick(int index);
     }
 
+    interface Owner {
+        boolean isCurrent();
+    }
+
     interface CityMatch {
         boolean matches(int dataIndex, String query);
     }
@@ -47,9 +51,16 @@ final class ChoicePopup {
     /** Group header shown above row i, or null. */
     final List<TextView> heads = new ArrayList<>();
     private TextView pendingHead;
-    private boolean okDown;
+    private KeyEvent okDown;
+    private View okFocus;
+
+    void clearOkPress() {
+        this.okDown = null;
+        this.okFocus = null;
+    }
     private final int barPx;
     private OnPick onPick;
+    private Owner owner;
     private Runnable onClose;
     private Runnable onBack;
     private boolean pickChecked;
@@ -128,6 +139,15 @@ final class ChoicePopup {
 
     int checked() {
         return this.checked;
+    }
+
+    ChoicePopup ownedBy(Owner owner) {
+        this.owner = owner;
+        return this;
+    }
+
+    private boolean isCurrent() {
+        return this.owner == null || this.owner.isCurrent();
     }
 
     ChoicePopup onPick(OnPick r) {
@@ -235,7 +255,7 @@ final class ChoicePopup {
     }
 
     void pick(final int index) {
-        if (this.picking || !this.showing || index < 0 || index >= this.rows.size()) {
+        if (this.picking || !this.showing || !isCurrent() || index < 0 || index >= this.rows.size()) {
             return;
         }
         if (this.rowAction.get(index) != null) {
@@ -429,7 +449,7 @@ final class ChoicePopup {
         }
         this.showing = true;
         this.picking = false;
-        this.okDown = false;
+        clearOkPress();
         if (checkedIndex < 0) {
             setChecked(-1);
             checkedIndex = 0;
@@ -461,7 +481,7 @@ final class ChoicePopup {
         this.scrim.post(new Runnable() {
             @Override
             public void run() {
-                if (fi < rows.size()) {
+                if (showing && isCurrent() && fi < rows.size()) {
                     OptionRow r = rows.get(fi);
                     reveal(r, false);
                     r.requestFocus();
@@ -480,13 +500,13 @@ final class ChoicePopup {
             @Override
             public void run() {
                 host.removeView(scrim);
-                if (c instanceof android.app.Activity && ((android.app.Activity) c).isDestroyed()) {
-                    return; // screen went away during the fade (recreate / rotation)
+                if (!isCurrent()) {
+                    return; // Replaced popup or closing Settings: remove only its own scrim.
                 }
                 if (onClose != null) {
                     onClose.run();
                 }
-                if (then != null) {
+                if (then != null && isCurrent()) {
                     then.run();
                 }
             }
@@ -497,7 +517,7 @@ final class ChoicePopup {
     boolean dispatch(KeyEvent e) {
         int code = e.getKeyCode();
         if (BaseActivity.isBack(code) || BaseActivity.isMenu(code)) {
-            if (e.getAction() == KeyEvent.ACTION_UP) {
+            if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) {
                 if (this.searchable && BaseActivity.isBack(code) && !this.query.isEmpty()) {
                     deleteFilter();
                 } else if (this.onBack != null) {
@@ -516,11 +536,15 @@ final class ChoicePopup {
             // Only a press that started while the picker was open counts, and nothing focused means "close".
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
                 if (e.getRepeatCount() == 0) {
-                    this.okDown = true;
+                    this.okDown = new KeyEvent(e);
+                    this.okFocus = this.card.findFocus();
                 }
-            } else if (e.getAction() == KeyEvent.ACTION_UP && this.okDown) {
-                this.okDown = false;
-                int i = this.rows.indexOf(this.card.findFocus());
+            } else if (e.getAction() == KeyEvent.ACTION_UP) {
+                View f = this.card.findFocus();
+                boolean owns = BaseActivity.ownsKeyRelease(this.okDown, e) && this.okFocus == f;
+                clearOkPress();
+                if (!owns) return true;
+                int i = this.rows.indexOf(f);
                 pick(i >= 0 ? i : this.checked);
             }
             return true;
@@ -553,8 +577,13 @@ final class ChoicePopup {
                 return true;
             }
             int i = code - KeyEvent.KEYCODE_1;
-            if (e.getAction() == KeyEvent.ACTION_UP && i < this.rows.size()) {
-                pick(i);
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                this.okDown = new KeyEvent(e);
+                this.okFocus = null;
+            } else if (e.getAction() == KeyEvent.ACTION_UP) {
+                boolean owns = BaseActivity.ownsKeyRelease(this.okDown, e);
+                clearOkPress();
+                if (owns && i < this.rows.size()) pick(i);
             }
             return true;
         }

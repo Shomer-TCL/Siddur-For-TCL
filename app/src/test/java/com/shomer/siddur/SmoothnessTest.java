@@ -412,7 +412,7 @@ public class SmoothnessTest {
                 .putString("israel", "yes").putString("gen", "x").putInt("bookmarks", 2)
                 .commit();
         Prefs p = new Prefs(ctx);
-        assertEquals("forest", p.theme());
+        assertEquals("shomer", p.theme());
         assertEquals("en", p.lang());
         assertEquals("list", p.layout());
         assertEquals("ashkenaz", p.nusach());

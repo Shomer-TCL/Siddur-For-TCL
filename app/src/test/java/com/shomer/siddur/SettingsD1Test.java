@@ -70,6 +70,21 @@ public class SettingsD1Test {
     }
 
     @Test
+    public void closingThemeGroupCannotReplaceNewerLayoutPicker() {
+        SettingsActivity a = controller().get();
+        a.row("theme").performClick();
+        settle();
+        ChoicePopup groups = a.choice();
+        groups.pick(0); // begins the old popup's fade before opening its next screen
+        a.row("layout").performClick();
+        ChoicePopup layout = a.choice();
+        assertFalse(groups == layout);
+        settle();
+        assertEquals(layout, a.choice());
+        assertTrue(layout.isShowing());
+    }
+
+    @Test
     public void structureIsThreeCardsWithBilingualHeaders() {
         SettingsActivity a = controller().get();
         String[] keys = new String[a.rows.size()];
@@ -212,7 +227,7 @@ public class SettingsD1Test {
         key(a, KeyEvent.KEYCODE_BACK);
         assertFalse(a.choice().isShowing());
         assertFalse(a.isFinishing());
-        assertEquals("forest", prefs.theme());
+        assertEquals("shomer", prefs.theme());
         assertEquals(1, focusedIndex(a));
     }
 
@@ -270,8 +285,8 @@ public class SettingsD1Test {
     }
 
     @Test
-    public void tenThemesWithUniqueNames() {
-        assertEquals(10, Pal.ALL.length);
+    public void elevenThemesWithUniqueNames() {
+        assertEquals(11, Pal.ALL.length);
         Set<String> ids = new HashSet<>();
         Set<String> he = new HashSet<>();
         Set<String> en = new HashSet<>();
@@ -289,8 +304,8 @@ public class SettingsD1Test {
         assertEquals("לבן", Str.get("he", "t_ar_light"));
         // the picker lists every theme exactly once: light group, then dark group, each by colour family
         Set<String> listed = new HashSet<>(java.util.Arrays.asList(SettingsActivity.themeOrder()));
-        assertEquals(10, SettingsActivity.themeOrder().length);
-        assertEquals(10, listed.size());
+        assertEquals(11, SettingsActivity.themeOrder().length);
+        assertEquals(ids, listed);
         for (String id : Pal.LIGHT) {
             assertFalse(id, Pal.of(id).dark);
         }
@@ -319,6 +334,9 @@ public class SettingsD1Test {
 
     @Test
     public void savedThemesMigrate() {
+        ctx.getSharedPreferences("siddur", 0).edit().putString("theme", "forest").commit();
+        assertEquals("shomer", prefs.theme()); // Existing install migrates once.
+        assertEquals("shomer", ctx.getSharedPreferences("siddur", 0).getString("theme", null));
         String[][] cases = {{"forest", "forest"}, {"cream", "cream"}, {"amber", "amber"}, {"cream_sage", "cream"},
                 {"amber_dark", "amber"}, {"burgundy", "forest"}, {"teal", "teal"}};
         for (String[] c : cases) {

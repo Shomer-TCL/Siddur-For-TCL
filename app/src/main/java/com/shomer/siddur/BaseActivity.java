@@ -36,10 +36,53 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
     protected Pal pal;
     private TextView pill;
     protected Popup popup;
+    private RowList shortcutRows;
+    private int shortcutCode;
+    private int shortcutDevice;
+    private long shortcutTime;
+
+    protected boolean captureNumberShortcut(RowList rows, int code, KeyEvent event) {
+        if (rows == null || code < KeyEvent.KEYCODE_1 || code > KeyEvent.KEYCODE_9
+                || (this.popup != null && this.popup.isShowing())) {
+            this.shortcutRows = null;
+            return false;
+        }
+        if (event.getRepeatCount() == 0) {
+            this.shortcutRows = rows;
+            this.shortcutCode = code;
+            this.shortcutDevice = event.getDeviceId();
+            this.shortcutTime = event.getDownTime();
+        }
+        return true;
+    }
+
+    protected boolean consumeNumberShortcut(RowList rows, int code, KeyEvent event) {
+        RowList armed = this.shortcutRows;
+        this.shortcutRows = null;
+        return armed != null && armed == rows && !event.isCanceled()
+                && this.shortcutCode == code && this.shortcutDevice == event.getDeviceId()
+                && this.shortcutTime == event.getDownTime()
+                && (this.popup == null || !this.popup.isShowing());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            this.shortcutRows = null;
+            this.okHold.reset();
+            if (this.popup != null) this.popup.clearKeyPress();
+        }
+    }
     protected Prefs prefs;
     protected LinearLayout root;
     protected FrameLayout top;
     private final OkHold okHold = new OkHold();
+
+    static boolean ownsKeyRelease(KeyEvent down, KeyEvent up) {
+        return down != null && !up.isCanceled() && down.getKeyCode() == up.getKeyCode()
+                && down.getDeviceId() == up.getDeviceId() && down.getDownTime() == up.getDownTime();
+    }
 
     static boolean isBack(int i) {
         return i == 2 || i == 132 || i == 4;
@@ -224,7 +267,7 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
             return super.dispatchKeyEvent(keyEvent);
         }
         if (isMenu(keyCode)) {
-            if (keyEvent.getAction() == 1) {
+            if (keyEvent.getAction() == KeyEvent.ACTION_UP && !keyEvent.isCanceled()) {
                 press(this.barLeft);
                 onMenuKey();
             }
@@ -242,7 +285,7 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
             if (keyEvent.getAction() == KeyEvent.ACTION_DOWN && keyEvent.getRepeatCount() == 0) {
                 press(this.barOk);
             }
-            return this.okHold.onKey(keyEvent, this);
+            return this.okHold.onKey(keyEvent, this, focused());
         }
         return super.dispatchKeyEvent(keyEvent);
     }
@@ -302,6 +345,7 @@ abstract class BaseActivity extends Activity implements OkHold.Target {
     }
 
     protected Popup newPopup(String str) {
+        this.okHold.reset();
         Popup popup = this.popup;
         if (popup != null && popup.isShowing()) {
             this.popup.dismiss();

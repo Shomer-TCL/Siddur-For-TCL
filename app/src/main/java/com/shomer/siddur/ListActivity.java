@@ -14,9 +14,14 @@ import java.util.List;
 public class ListActivity extends BaseActivity {
     private String kind;
     private RowList rl;
+    private List<Prefs.Bookmark> displayedBookmarks;
     private int typed = 0;
     private final Handler h = new Handler(Looper.getMainLooper());
     private int focusKeep = -1;
+    private int digitCode;
+    private int digitDevice;
+    private long digitTime;
+    private RowList digitRows;
 
 
 
@@ -91,6 +96,7 @@ public class ListActivity extends BaseActivity {
                     this.rl.addRow(row(Str.rtl(this.lang) ? null : Str.get("en", Names.BRACHOS_DOC[k]), Names.BRACHOS_HE[k], 12.5f), 28, new View.OnClickListener() {
                         @Override
                         public void onClick(View view) {
+                            if (!ownsRow(view)) return;
                             openDoc(Names.BRACHOS_DOC[k], Names.BRACHOS_HE[k], Str.get("en", Names.BRACHOS_DOC[k]));
                         }
                     });
@@ -102,6 +108,7 @@ public class ListActivity extends BaseActivity {
                 this.rl.addRow(uiRow(Str.get(this.lang, "todayTehillim"), "יום " + Ui.gem(dm)), 30, new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
+                        if (!ownsRow(view)) return;
                         openMonthDay(dm);
                     }
                 });
@@ -112,6 +119,7 @@ public class ListActivity extends BaseActivity {
                     this.rl.addRow(uiRow(Str.get(this.lang, labels[j]), null), 30, new View.OnClickListener() {
                         @Override
                         public void onClick(View view) {
+                            if (!ownsRow(view)) return;
                             Intent intent = new Intent(ListActivity.this, ListActivity.class);
                             intent.putExtra("kind", kinds[j]);
                             go(intent);
@@ -134,6 +142,7 @@ public class ListActivity extends BaseActivity {
                     this.rl.addRow(row(range, "יום " + Ui.gem(day), 13.5f), 27, new View.OnClickListener() {
                         @Override
                         public void onClick(View view) {
+                            if (!ownsRow(view)) return;
                             openMonthDay(day);
                         }
                     });
@@ -147,6 +156,7 @@ public class ListActivity extends BaseActivity {
                     this.rl.addRow(uiRow(Str.week(this.lang, k2), Names.WEEK_START[k2] + "–" + Names.WEEK_END[k2]), 27, new View.OnClickListener() {
                         @Override
                         public void onClick(View view) {
+                            if (!ownsRow(view)) return;
                             openTehillim(Names.WEEK_START[k2], Names.WEEK_END[k2], 0, 0, "תהילים · " + Str.WEEK_HE[k2]);
                         }
                     });
@@ -160,6 +170,7 @@ public class ListActivity extends BaseActivity {
                     this.rl.addRow(row(String.valueOf(ch), "מזמור " + Ui.gem(ch), 13.5f), 26, new View.OnClickListener() {
                         @Override
                         public void onClick(View view) {
+                            if (!ownsRow(view)) return;
                             openTehillim(ch, ch, 0, 0, "תהילים " + Ui.gem(ch));
                         }
                     });
@@ -168,6 +179,7 @@ public class ListActivity extends BaseActivity {
             case "bookmarks": {
                 setHeader(Str.rtl(this.lang) ? null : "Bookmarks", "סימניות");
                 List<Prefs.Bookmark> list = this.prefs.bookmarks();
+                this.displayedBookmarks = list;
                 setMenuVisible(!list.isEmpty());
                 if (list.isEmpty()) {
                     TextView empty = Ui.text(this, Str.get(this.lang, "noBookmarks"), 14.0f, this.pal.ink2, Ui.plexSemi);
@@ -183,6 +195,7 @@ public class ListActivity extends BaseActivity {
                     this.rl.addRow(row(Str.rtl(this.lang) ? null : Names.docEn(b.doc), b.title, 13.0f), 28, new View.OnClickListener() {
                         @Override
                         public void onClick(View view) {
+                            if (!ownsRow(view)) return;
                             Intent intent = new Intent(ListActivity.this, ReaderActivity.class);
                             intent.putExtra("doc", b.doc);
                             intent.putExtra("nusach", b.nusach);
@@ -198,12 +211,22 @@ public class ListActivity extends BaseActivity {
         }
         this.body.addView(this.rl.view(), fill());
         final int f = keep >= 0 ? keep : focus;
-        this.rl.scroll.post(new Runnable() {
+        final RowList builtRows = this.rl;
+        builtRows.scroll.post(new Runnable() {
             @Override
             public void run() {
-                rl.focus(Math.max(0, Math.min(f, rl.rows.size() - 1)));
+                if (builtRows == rl && builtRows.scroll.isAttachedToWindow()
+                        && !isFinishing() && !isDestroyed()) {
+                    builtRows.focus(Math.max(0, Math.min(f, builtRows.rows.size() - 1)));
+                }
             }
         });
+    }
+
+    private boolean ownsRow(View view) {
+        return this.rl != null && this.rl.rows.contains(view) && view.isAttachedToWindow()
+                && !isFinishing() && !isDestroyed()
+                && (this.popup == null || !this.popup.isShowing());
     }
 
     private void openDoc(String str, String str2, String str3) {
@@ -257,17 +280,23 @@ public class ListActivity extends BaseActivity {
         }
         View focused = focused();
         final int i = focused == null ? -1 : this.rl.rows.indexOf(focused);
-        if (i < 0) {
+        if (i < 0 || this.displayedBookmarks == null || i >= this.displayedBookmarks.size()) {
             return;
         }
+        final RowList selectedRows = this.rl;
+        final Prefs.Bookmark selected = this.displayedBookmarks.get(i);
         Popup newPopup = newPopup(null);
         newPopup.ui(Str.get(this.lang, "deleteBookmark"), new Runnable() {
             @Override
             public void run() {
+                if (rl != selectedRows || isFinishing() || isDestroyed()) return;
                 List<Prefs.Bookmark> list = prefs.bookmarks();
-                if (i < list.size()) {
-                    list.remove(i);
-                    prefs.saveBookmarks(list);
+                for (int j = 0; j < list.size(); j++) {
+                    if (selected.samePlace(list.get(j))) {
+                        list.remove(j);
+                        prefs.saveBookmarks(list);
+                        break;
+                    }
                 }
                 build(Math.max(0, i - 1));
             }
@@ -277,8 +306,42 @@ public class ListActivity extends BaseActivity {
     }
 
     @Override
+    public boolean onKeyDown(int code, KeyEvent event) {
+        if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9 && this.rl != null
+                && (this.popup == null || !this.popup.isShowing())) {
+            if (event.getRepeatCount() == 0) {
+                this.digitCode = code;
+                this.digitDevice = event.getDeviceId();
+                this.digitTime = event.getDownTime();
+                this.digitRows = this.rl;
+            }
+            return true;
+        }
+        this.digitRows = null;
+        return super.onKeyDown(code, event);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            this.digitRows = null;
+            this.typed = 0;
+            this.h.removeCallbacksAndMessages(null);
+        }
+    }
+
+    @Override
     public boolean onKeyUp(int i, KeyEvent keyEvent) {
-        if (i >= 7 && i <= 16 && this.rl != null) {
+        if (i >= KeyEvent.KEYCODE_0 && i <= KeyEvent.KEYCODE_9 && this.rl != null) {
+            RowList rows = this.digitRows;
+            this.digitRows = null;
+            if (rows == null || rows != this.rl || keyEvent.isCanceled()
+                    || this.digitCode != i || this.digitDevice != keyEvent.getDeviceId()
+                    || this.digitTime != keyEvent.getDownTime()
+                    || (this.popup != null && this.popup.isShowing())) {
+                return true;
+            }
             int i2 = i - 7;
             if ("tehillim_perek".equals(this.kind) || "tehillim_month".equals(this.kind)) {
                 int i3 = (this.typed * 10) + i2;

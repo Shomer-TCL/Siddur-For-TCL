@@ -11,6 +11,8 @@ import java.util.Arrays;
 public class SetupActivity extends BaseActivity {
     private RowList list;
     private int step;
+    private int builtStep;
+    private int transitionGeneration;
 
 
     @Override
@@ -28,6 +30,7 @@ public class SetupActivity extends BaseActivity {
     }
 
     private void build() {
+        this.builtStep = this.step;
         this.body.removeAllViews();
         this.lang = this.prefs.lang();
         this.barRight.setText(Str.get(this.lang, "back"));
@@ -48,6 +51,7 @@ public class SetupActivity extends BaseActivity {
             linearLayout.addView(line, new LinearLayout.LayoutParams(-1, -2));
         }
         this.list = new RowList(this, this.pal, true, 8, 6, 6);
+        final RowList builtRows = this.list;
         if (this.step == 0) {
             // Prefs.LANGS order: English, Hebrew.
             String[] strArr = {"English", "Hebrew"};
@@ -57,6 +61,7 @@ public class SetupActivity extends BaseActivity {
                 this.list.addRow(card(strArr[k], strArr2[k]), 40, new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
+                        if (!ownsStep(builtRows, 0)) return;
                         SetupActivity.this.prefs.lang(Prefs.LANGS[k]);
                         SetupActivity setupActivity = SetupActivity.this;
                         setupActivity.lang = setupActivity.prefs.lang();
@@ -72,6 +77,7 @@ public class SetupActivity extends BaseActivity {
                 this.list.addRow(card(rtl ? null : Names.NUSACH_EN[k], Names.NUSACH_HE[k]), 40, new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
+                        if (!ownsStep(builtRows, 1)) return;
                         SetupActivity.this.prefs.nusach(Prefs.NUSACHOS[k]);
                         SetupActivity.this.prefs.setSetupDone();
                         SetupActivity.this.go(new Intent(SetupActivity.this, HomeActivity.class));
@@ -85,18 +91,28 @@ public class SetupActivity extends BaseActivity {
         final int ff = this.step == 0
                 ? Math.max(0, Arrays.asList(Prefs.LANGS).indexOf(this.prefs.lang()))
                 : Names.nusachIndex(this.prefs.nusach());
-        this.list.scroll.post(new Runnable() {
+        builtRows.scroll.post(new Runnable() {
             @Override
             public void run() {
-                list.focus(ff);
+                if (builtRows == list && builtStep == step && builtRows.scroll.isAttachedToWindow()
+                        && !isFinishing() && !isDestroyed()) {
+                    builtRows.focus(ff);
+                }
             }
         });
     }
 
+    private boolean ownsStep(RowList rows, int expectedStep) {
+        return rows == this.list && this.builtStep == expectedStep && this.step == expectedStep
+                && !isFinishing() && !isDestroyed();
+    }
+
     private void swap() {
+        final int generation = ++this.transitionGeneration;
         this.body.animate().alpha(0.0f).translationX(Ui.dp(this, 16.0f)).setDuration(110L).withEndAction(new Runnable() {
             @Override
             public void run() {
+                if (generation != transitionGeneration || isFinishing() || isDestroyed()) return;
                 SetupActivity.this.build();
                 SetupActivity.this.body.setTranslationX(-Ui.dp(SetupActivity.this, 16.0f));
                 SetupActivity.this.body.animate().alpha(1.0f).translationX(0.0f).setDuration(160L).start();
@@ -122,8 +138,15 @@ public class SetupActivity extends BaseActivity {
     }
 
     @Override
+    public boolean onKeyDown(int code, KeyEvent event) {
+        return captureNumberShortcut(this.builtStep == this.step ? this.list : null, code, event)
+                || super.onKeyDown(code, event);
+    }
+
+    @Override
     public boolean onKeyUp(int i, KeyEvent keyEvent) {
-        if (i >= 8 && i <= 16 && this.list != null) {
+        if (i >= KeyEvent.KEYCODE_1 && i <= KeyEvent.KEYCODE_9 && this.list != null) {
+            if (!consumeNumberShortcut(this.builtStep == this.step ? this.list : null, i, keyEvent)) return true;
             int i2 = i - 8;
             if (i2 >= this.list.rows.size()) {
                 return true;

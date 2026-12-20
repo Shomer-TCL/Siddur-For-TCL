@@ -22,7 +22,13 @@ final class Popup {
     private View before;
     /** Row that is already in effect (e.g. today's text size): OK on it just closes. -1 if none. */
     private int current = -1;
-    private boolean okDown;
+    private KeyEvent keyPress;
+    private View keyFocus;
+
+    void clearKeyPress() {
+        this.keyPress = null;
+        this.keyFocus = null;
+    }
 
     interface OnPick {
         void pick(int index);
@@ -143,7 +149,7 @@ final class Popup {
             return;
         }
         this.showing = true;
-        this.okDown = false;
+        clearKeyPress();
         this.before = this.host.findFocus();
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -1);
         lp.bottomMargin = this.barPx;
@@ -193,7 +199,7 @@ final class Popup {
     boolean dispatch(KeyEvent keyEvent) {
         int keyCode = keyEvent.getKeyCode();
         if (BaseActivity.isBack(keyCode) || BaseActivity.isMenu(keyCode)) {
-            if (keyEvent.getAction() == 1) {
+            if (keyEvent.getAction() == KeyEvent.ACTION_UP && !keyEvent.isCanceled()) {
                 dismiss();
             }
             return true;
@@ -201,28 +207,27 @@ final class Popup {
         if (keyCode == 21 || keyCode == 22) {
             return true;
         }
-        if (BaseActivity.isOk(keyCode)) {
-            // OK runs the focused row on release (its own click closes the popup). It never runs a row it
-            // didn't land on: with nothing focused it just closes. Only a press begun while open counts.
-            if (keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
-                if (keyEvent.getRepeatCount() == 0) {
-                    this.okDown = true;
+        boolean ok = BaseActivity.isOk(keyCode);
+        if (ok || (keyCode >= 8 && keyCode <= 16)) {
+            View focus = this.card.findFocus();
+            if (keyEvent.getAction() == KeyEvent.ACTION_DOWN && keyEvent.getRepeatCount() == 0) {
+                this.keyPress = new KeyEvent(keyEvent);
+                this.keyFocus = focus;
+            } else if (keyEvent.getAction() == KeyEvent.ACTION_UP) {
+                boolean owns = this.keyPress != null && !keyEvent.isCanceled()
+                        && this.keyPress.getKeyCode() == keyCode
+                        && this.keyPress.getDeviceId() == keyEvent.getDeviceId()
+                        && this.keyPress.getDownTime() == keyEvent.getDownTime()
+                        && (!ok || this.keyFocus == focus);
+                clearKeyPress();
+                if (owns) {
+                    int i = ok ? this.list.rows.indexOf(focus) : keyCode - 8;
+                    if (i >= 0 && i < this.list.rows.size()) {
+                        this.list.rows.get(i).performClick();
+                    } else if (ok) {
+                        dismiss();
+                    }
                 }
-            } else if (keyEvent.getAction() == KeyEvent.ACTION_UP && this.okDown) {
-                this.okDown = false;
-                int i = this.list.rows.indexOf(this.card.findFocus());
-                if (i >= 0) {
-                    this.list.rows.get(i).performClick();
-                } else {
-                    dismiss();
-                }
-            }
-            return true;
-        }
-        if (keyCode >= 8 && keyCode <= 16) {
-            int i = keyCode - 8;
-            if (keyEvent.getAction() == 1 && i < this.list.rows.size()) {
-                this.list.rows.get(i).performClick();
             }
             return true;
         }

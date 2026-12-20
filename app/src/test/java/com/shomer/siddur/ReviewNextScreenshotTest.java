@@ -17,6 +17,8 @@ import java.util.concurrent.TimeUnit;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.Rule;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
@@ -35,8 +37,10 @@ public class ReviewNextScreenshotTest {
     private Prefs prefs;
     private File dir;
 
+    @Rule public TemporaryFolder temp = new TemporaryFolder();
+
     @Before
-    public void setUp() {
+    public void setUp() throws java.io.IOException {
         ctx = RuntimeEnvironment.getApplication();
         ctx.getSharedPreferences("siddur", 0).edit().clear().commit();
         prefs = new Prefs(ctx);
@@ -44,8 +48,11 @@ public class ReviewNextScreenshotTest {
         prefs.theme("forest");
         prefs.lang("en");
         prefs.layout("list");
-        dir = new File(System.getProperty("reviewNext.dir", "/workspace/siddur/review-next/shots"));
-        dir.mkdirs();
+        String output = System.getProperty("reviewNext.dir");
+        dir = output == null ? temp.newFolder("shots") : new File(output);
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            throw new java.io.IOException("Cannot create screenshot output directory: " + dir);
+        }
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false);
         Luach.clockOverride = null;
         Ui.setReadingFont("frank");

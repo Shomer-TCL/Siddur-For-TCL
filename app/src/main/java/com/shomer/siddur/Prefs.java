@@ -343,6 +343,11 @@ final class Prefs {
         Bookmark() {
         }
 
+        boolean samePlace(Bookmark other) {
+            return this.nusach.equals(other.nusach) && this.doc.equals(other.doc)
+                    && this.para == other.para && this.from == other.from && this.to == other.to;
+        }
+
         String enc() {
             return this.nusach + "|" + this.doc + "|" + this.para + "|" + this.from + "|" + this.to + "|" + this.title.replace("|", " ").replace("\n", " ");
         }
@@ -394,7 +399,7 @@ final class Prefs {
     void addBookmark(Bookmark bookmark) {
         List<Bookmark> bookmarks = bookmarks();
         for (Bookmark bookmark2 : bookmarks) {
-            if (bookmark2.nusach.equals(bookmark.nusach) && bookmark2.doc.equals(bookmark.doc) && bookmark2.para == bookmark.para && bookmark2.from == bookmark.from) {
+            if (bookmark2.samePlace(bookmark)) {
                 return;
             }
         }

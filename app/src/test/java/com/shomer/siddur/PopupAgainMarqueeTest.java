@@ -97,7 +97,8 @@ public class PopupAgainMarqueeTest {
                 // First OK opened Light/Dark; the second OK opens that group's short list.
                 settle();
                 assertTrue("theme drills into the group", a.choice().isShowing());
-                assertEquals(Pal.LIGHT.length, a.choice().rows.size());
+                String[] expectedGroup = Pal.of(prefs.theme()).dark ? Pal.DARK : Pal.LIGHT;
+                assertEquals(expectedGroup.length, a.choice().rows.size());
                 key(a, KeyEvent.KEYCODE_DPAD_CENTER); // OK on the current theme closes
             }
             assertFalse(keys[k], a.choice().isShowing());
@@ -188,6 +189,7 @@ public class PopupAgainMarqueeTest {
     public void themePickerIsTwoStepLightAndDark() {
         for (String lang : new String[] {"en", "he"}) {
             prefs.lang(lang);
+            prefs.theme(); // let the one-time default migration run before explicitly choosing Light
             prefs.theme("forest"); // light
             SettingsActivity a = settings();
             key(a, KeyEvent.KEYCODE_DPAD_DOWN);

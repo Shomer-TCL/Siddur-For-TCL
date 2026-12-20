@@ -159,7 +159,7 @@ public class ReaderActivity extends BaseActivity {
         Doc.load(this, this.nusach, this.doc, new Doc.Callback() {
             @Override
             public void done(Doc loaded) {
-                if (isFinishing()) {
+                if (isFinishing() || isDestroyed()) {
                     return;
                 }
                 if (loaded == null || loaded.items.isEmpty()) {
@@ -696,14 +696,20 @@ public class ReaderActivity extends BaseActivity {
         }
     }
 
+    private long pageSelectionGeneration;
+
     private void page(int i) {
         if (this.d == null) {
             return;
         }
+        final long generation = ++this.pageSelectionGeneration;
         glide(((int) (this.list.getHeight() * 0.8f)) * i, 220);
         this.list.postDelayed(new Runnable() {
             @Override
             public void run() {
+                if (generation != pageSelectionGeneration || isFinishing() || isDestroyed()) {
+                    return;
+                }
                 int firstVisiblePosition = ReaderActivity.this.list.getFirstVisiblePosition();
                 for (int i2 = 0; i2 < ReaderActivity.this.list.getChildCount(); i2++) {
                     if (ReaderActivity.this.list.getChildAt(i2).getTop() >= 0 || i2 == ReaderActivity.this.list.getChildCount() - 1) {
@@ -720,6 +726,7 @@ public class ReaderActivity extends BaseActivity {
         if (target < 0 || target >= this.vis.size()) {
             return;
         }
+        final long generation = ++this.pageSelectionGeneration;
         ParaView viewAt = viewAt(this.cur);
         if (viewAt != null) {
             viewAt.setMark(false, false);
@@ -735,7 +742,11 @@ public class ReaderActivity extends BaseActivity {
                 @Override
                 public void run() {
                     ReaderActivity readerActivity = ReaderActivity.this;
-                    ParaView viewAt3 = readerActivity.viewAt(readerActivity.cur);
+                    if (generation != pageSelectionGeneration || readerActivity.cur != target
+                            || isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    ParaView viewAt3 = readerActivity.viewAt(target);
                     if (viewAt3 != null) {
                         viewAt3.setMark(true, true);
                     }
@@ -746,6 +757,11 @@ public class ReaderActivity extends BaseActivity {
             this.list.animate().alpha(0.0f).setDuration(90L).withEndAction(new Runnable() {
                 @Override
                 public void run() {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (generation != pageSelectionGeneration || cur != target) {
+                        ReaderActivity.this.list.animate().alpha(1.0f).setDuration(160L).start();
+                        return;
+                    }
                     ReaderActivity.this.list.setSelectionFromTop(target, ReaderActivity.this.margin());
                     ReaderActivity.this.adapter.notifyDataSetChanged();
                     ReaderActivity.this.list.animate().alpha(1.0f).setDuration(160L).start();
