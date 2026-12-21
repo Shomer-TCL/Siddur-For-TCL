@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.3
+
+What's new:
+- Shomer look: new palette, blue accent and a bolder focus ring.
+- D-pad: OK acts on release, hold OK for the menu, one step per Left/Right press.
+- About shows the installed version and the Shomer name (still crediting PureFlip Siddur).
+- Fixed: the bedtime fallback, deleting and matching bookmarks, and stale cached locations.
+- Fixed: after scrolling a list, a blank band no longer hides the lower cards.
+- Keys and pop-ups ignore stale or cancelled presses.
+- The reader keeps the screen on only for 3 minutes after the last key.
+- Runs on Android 11 and up (the TCL Flip 2); smaller release build.
+
 ## 0.2.2
 
 What's new:
