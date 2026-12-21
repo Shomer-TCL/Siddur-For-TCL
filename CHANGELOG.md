@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.3
+## 0.1.0
 
 What's new:
 - Shomer look: new palette, blue accent and a bolder focus ring.
