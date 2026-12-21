@@ -4,7 +4,7 @@ A siddur for keypad flip phones, built for the Shomer ROM on the TCL Flip 2. It 
 
 There are no ads, and the app does not use the internet. Coarse location is optional, only if you ask the app to snap to the nearest city; zmanim stay offline once a city is chosen.
 
-Package name: `com.shomer.siddur`. It runs on Android 5.0 and up, and it targets Android 11.
+Package name: `com.shomer.siddur`. It runs on Android 11 (the TCL Flip 2) and up.
 
 ## Features
 

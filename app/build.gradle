@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId 'com.shomer.siddur'
-        minSdk 21
+        minSdk 30
         targetSdk 30
         versionCode 5
         versionName '0.2.3'
@@ -18,17 +18,17 @@ android {
 
     buildTypes {
         release {
-            // v0.1.0 was not shrunk or obfuscated (class names and R fields are intact in the dex).
-            minifyEnabled false
-            shrinkResources false
+            // Shrink for the 1 GB Flip 2: drops unused code and resources from the APK.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
         }
     }
 
     compileOptions {
-        // Java 8 bytecode; KosherJava 3.x uses java.time, so desugar the core library for API < 26.
+        // Java 8 bytecode; KosherJava 3.x uses java.time, which Android 11 (minSdk 30) has built in.
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
-        coreLibraryDesugaringEnabled true
     }
 
     buildFeatures {
@@ -57,7 +57,6 @@ android {
 
 dependencies {
     implementation 'com.kosherjava:zmanim:3.0.0'
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.13'
