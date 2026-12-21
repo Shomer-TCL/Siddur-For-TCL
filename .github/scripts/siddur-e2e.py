@@ -84,12 +84,15 @@ def tap_text(text):
     raise AssertionError(f"No visible bounds for {text}")
 
 
+TIME_RANGE = re.compile(r"\d{1,2}:\d{2}[^–]*–[^0-9]*\d{1,2}:\d{2}")
+
+
 def wait_for_time_range():
     eventually(
         "offline time range in the Home view",
         tree,
         lambda nodes: any(
-            re.search(r"\d{1,2}:\d{2}[^–]*–[^0-9]*\d{1,2}:\d{2}", n.get("text", ""))
+            TIME_RANGE.search(n.get("text", ""))
             for n in nodes
         ),
     )
@@ -125,8 +128,16 @@ def main():
     tap_text("Split")
     key("KEYCODE_BACK")
     active(component + "HomeActivity")
+    # Home rows wrap around (Up on the first row goes to the last), so step up one row at a
+    # time until a prayer card with a time range is focused; a full lap always reaches one.
     for _ in range(12):
-        key("KEYCODE_DPAD_UP")  # First bundled card exposes a time range, regardless of clock.
+        key("KEYCODE_DPAD_UP")
+        time.sleep(0.5)
+        try:
+            if any(TIME_RANGE.search(n.get("text", "")) for n in tree()):
+                break
+        except (subprocess.CalledProcessError, ET.ParseError):
+            pass
     wait_for_time_range()
     print("Siddur Android 11 fresh setup, reader, keypad, and offline times passed")
 
