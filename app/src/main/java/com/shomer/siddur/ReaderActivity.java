@@ -7,6 +7,8 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
@@ -50,13 +52,41 @@ public class ReaderActivity extends BaseActivity {
     private final List<Integer> vis = new ArrayList<>();
     private final Set<Integer> expanded = new HashSet<>();
     private int pendingPara = -1;
+    /** Keep the screen on while reading, but let it sleep after this long with no key. */
+    private static final long AWAKE_MS = 3 * 60 * 1000L;
+    private final Handler awakeHandler = new Handler(Looper.getMainLooper());
+    private final Runnable allowSleep = new Runnable() {
+        @Override
+        public void run() {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+    };
+
+    private void keepAwake() {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        this.awakeHandler.removeCallbacks(this.allowSleep);
+        this.awakeHandler.postDelayed(this.allowSleep, AWAKE_MS);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent keyEvent) {
+        keepAwake();
+        return super.dispatchKeyEvent(keyEvent);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        this.awakeHandler.removeCallbacks(this.allowSleep);
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
 
 
 
     @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        keepAwake();
         String stringExtra = getIntent().getStringExtra("nusach");
         this.nusach = stringExtra;
         if (stringExtra == null) {
@@ -214,6 +244,7 @@ public class ReaderActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        keepAwake();
         if (isFinishing() || this.adapter == null || this.d == null) {
             return;
         }
