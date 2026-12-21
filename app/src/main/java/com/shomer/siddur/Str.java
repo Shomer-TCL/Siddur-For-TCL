@@ -123,7 +123,7 @@ final class Str {
 
     static String aboutBody(String str) {
         return idx(str) == 1
-                ? "סידור פיורפליפ. תפילות ימי החול, ברכת המזון, ברכות ותהילים, ללא אינטרנט.\n\nזוהי מהדורה דיגיטלית ואינה פסק הלכה. הנוסח עשוי להיות שונה מעט מהסידור המודפס שלכם."
-                : "PureFlip Siddur. Weekday tefillos, Birkas Hamazon, brachos and Tehillim, fully offline.\n\nThis is a digital edition, not a posek. Wording may differ slightly from the printed siddur you use.";
+                ? "סידור שומר. תפילות ימי החול, ברכת המזון, ברכות ותהילים, ללא אינטרנט.\n\nזוהי מהדורה דיגיטלית ואינה פסק הלכה. הנוסח עשוי להיות שונה מעט מהסידור המודפס שלכם.\n\nמבוסס על PureFlip Siddur מאת Yidtech-101 (GPL)."
+                : "Shomer Siddur. Weekday tefillos, Birkas Hamazon, brachos and Tehillim, fully offline.\n\nThis is a digital edition, not a posek. Wording may differ slightly from the printed siddur you use.\n\nBased on PureFlip Siddur by Yidtech-101 (GPL).";
     }
 }
