@@ -12,6 +12,8 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 final class Luach {
@@ -43,10 +45,27 @@ final class Luach {
         return new Luach(of, prefs.israel(), now);
     }
 
-    private ComprehensiveZmanimCalendar zc(LocalDate localDate) {
-        ComprehensiveZmanimCalendar comprehensiveZmanimCalendar = new ComprehensiveZmanimCalendar(new GeoLocation(this.city.en, this.city.lat, this.city.lon, this.city.elev, ZoneId.of(this.city.tz)));
-        comprehensiveZmanimCalendar.setLocalDate(localDate);
-        return comprehensiveZmanimCalendar;
+    /** A few recent calendars (place + date), so Home, lists and the reader don't rebuild them on every open. */
+    private static final Map<String, ComprehensiveZmanimCalendar> ZC_CACHE =
+            new LinkedHashMap<String, ComprehensiveZmanimCalendar>(8, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, ComprehensiveZmanimCalendar> eldest) {
+                    return size() > 6;
+                }
+            };
+
+    ComprehensiveZmanimCalendar zc(LocalDate localDate) {
+        String key = this.city.id + '|' + this.city.lat + '|' + this.city.lon + '|' + this.city.elev + '|' + this.city.tz + '|' + localDate;
+        synchronized (ZC_CACHE) {
+            ComprehensiveZmanimCalendar cached = ZC_CACHE.get(key);
+            if (cached != null) {
+                return cached;
+            }
+            ComprehensiveZmanimCalendar comprehensiveZmanimCalendar = new ComprehensiveZmanimCalendar(new GeoLocation(this.city.en, this.city.lat, this.city.lon, this.city.elev, ZoneId.of(this.city.tz)));
+            comprehensiveZmanimCalendar.setLocalDate(localDate);
+            ZC_CACHE.put(key, comprehensiveZmanimCalendar);
+            return comprehensiveZmanimCalendar;
+        }
     }
 
     private static boolean before(ZonedDateTime zonedDateTime, Instant instant) {

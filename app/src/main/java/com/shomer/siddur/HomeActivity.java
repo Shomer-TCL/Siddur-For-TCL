@@ -17,7 +17,6 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar;
-import com.kosherjava.zmanim.util.GeoLocation;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -574,8 +573,7 @@ public class HomeActivity extends BaseActivity {
         if (i > 2) {
             return "";
         }
-        ComprehensiveZmanimCalendar comprehensiveZmanimCalendar = new ComprehensiveZmanimCalendar(new GeoLocation(this.luach.city.en, this.luach.city.lat, this.luach.city.lon, this.luach.city.elev, ZoneId.of(this.luach.city.tz)));
-        comprehensiveZmanimCalendar.setLocalDate(this.luach.now.toLocalDate());
+        ComprehensiveZmanimCalendar comprehensiveZmanimCalendar = this.luach.zc(this.luach.now.toLocalDate());
         if (i == 0) {
             return hm(comprehensiveZmanimCalendar.getAlos72Minutes()) + " – " + hm(comprehensiveZmanimCalendar.getChatzosHayom());
         }
