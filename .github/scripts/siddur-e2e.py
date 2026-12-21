@@ -22,6 +22,15 @@ def eventually(description, get, expected, seconds=30):
         except (subprocess.CalledProcessError, ET.ParseError):
             pass
         time.sleep(0.25)
+    if isinstance(last, list):
+        for n in last:
+            print("screen:", n.get("resource-id", "").rsplit("/", 1)[-1], n.get("class", "").rsplit(".", 1)[-1],
+                  repr(n.get("text", "")[:60]), repr(n.get("content-desc", "")[:40]), n.get("bounds"))
+    try:
+        print("resumed:", [l.strip() for l in adb("shell", "dumpsys", "activity", "activities").splitlines()
+                           if "ResumedActivity" in l][:2])
+    except Exception:
+        pass
     raise AssertionError(f"Did not observe {description}")
 
 
